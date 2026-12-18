@@ -117,6 +117,8 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="hint" id="pcount">可以一次選多個檔案。</div></div>
 <div class="f"><label for="links">有自己的雲端連結請貼這裡</label><textarea id="links" style="min-height:70px" placeholder="例：Google 雲端硬碟或 LINE 相簿的連結"></textarea></div>
 <div class="f"><a class="dl" href="activity-template.docx" download="力康活動填寫表（範本）.docx">⬇ 下載活動填寫表 Word 範本</a></div>
+<div class="f"><button type="button" class="dl" id="memobtn" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 把活動範本存到手機備忘錄</button>
+<div class="hint" id="memohint">按下後選「備忘錄」（Android 可選 Keep 或其他記事 App），就會新增一則範本。</div></div>
 
 
 </form>
@@ -178,6 +180,12 @@ $('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('do
 }catch(e){say('送出失敗：'+(e&&e.message||e)+'。請稍後再試一次。',true);$('send').disabled=false}
 });
 upd();
+const MEMO=['力康活動填寫表','','申請單位：','申請人：','活動名稱：','活動日期：','活動時間：','活動地點：','招生對象：','報名人數：','報名費用：','報名方式：（線上／現場／電話／其他）','開放報名時間：','','活動內容：','','','其他備註：',''].join('\n');
+$('memobtn').addEventListener('click',async()=>{
+ if(navigator.share){try{await navigator.share({title:'力康活動填寫表',text:MEMO});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(MEMO);$('memohint').textContent='已複製範本，請打開備忘錄貼上。'}
+ catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}
+});
 }
 </script>
 </body>

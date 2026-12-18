@@ -115,10 +115,10 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 </main>
 
 <div id="done" class="hide" style="max-width:560px;margin:0 auto;padding:32px 20px 60px">
-<h2 style="font-size:24px;color:var(--ink);margin-top:0">檔案已產生</h2>
-<p>Word 檔已經開始下載。還差最後一步：請到設計需求表單，把這份 Word 檔（或文字）和照片、影片一起上傳到「照片及文字內容」，再把其他題目填完送出。</p>
-<div class="f"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 再下載一次 Word 檔（電腦適用）</button></div>
-<div class="f"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機適用）</button></div>
+<h2 style="font-size:24px;color:var(--ink);margin-top:0">資料已整理好</h2>
+<p>請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
+<div class="f"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔（電腦用）</button></div>
+<div class="f"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機用）</button></div>
 <div class="f"><button type="button" class="dl" id="sharetxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 存到備忘錄／複製文字</button>
 <div class="hint" id="sharehint"></div></div>
 <a id="goform" class="btn go" href="#" target="_top" style="margin-top:14px">前往設計需求表單</a>
@@ -195,7 +195,7 @@ $('send').addEventListener('click',async()=>{
  const m=missing();
  if(m){say('還沒填：'+m[0],true);m[1].classList.add('bad');m[1].scrollIntoView({block:'center'});if(m[1].focus)m[1].focus({preventScroll:true});return}
  $('send').disabled=true;
- try{say('產生檔案中…');lastWord=await makeWord();save(lastWord,fname('.docx'));
+ try{say('產生檔案中…');lastWord=await makeWord();
   $('goform').href=FORM+'?usp=pp_url&entry.495326301='+encodeURIComponent(val('unit'))+'&entry.820689134='+encodeURIComponent(val('who'));
   $('sharehint').textContent='';say('');
   $('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);

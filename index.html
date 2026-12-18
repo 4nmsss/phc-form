@@ -59,14 +59,14 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="seg"><label><input type="radio" name="kind" id="k1" value="活動" checked><span>活動</span></label><label><input type="radio" name="kind" id="k2" value="其他"><span>其他設計</span></label></div>
 <div class="hint">※其他設計：名片、門診表、公告、臉書等。</div>
 <h2>基本資料</h2>
-<div class="f"><span class="lb">申請單位（可複選）</span><div class="chips" id="units"></div></div>
+<div class="f"><label for="unit">申請單位</label><select id="unit"></select></div>
 <div>
 <div class="f"><label for="who">申請人</label><input id="who" placeholder="王小明"></div>
 </div>
 
 <div id="act">
 <h2>活動資訊</h2>
-<div class="f"><label for="name">活動名稱</label><input id="name" placeholder="喜氣洋洋過年親子活動"></div>
+<div class="f"><label for="name">活動名稱</label><input id="name" placeholder="年末運動計畫"></div>
 <div class="f"><label for="date">活動日期</label><input id="date" type="date"></div>
 <div class="row">
 <div class="f"><label for="t1">開始時間</label><input id="t1" type="time"></div>
@@ -99,17 +99,17 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="f"><label for="open">開放報名時間</label><input id="open" type="date"></div>
 
 <h2>活動內容</h2>
-<div class="f"><label for="body">活動內容</label><textarea id="body" placeholder="以羊年為主題，透過親子闖關與手作，讓孩子在遊戲中活動身體……&#10;&#10;1. 羊羊暖身操（10:00–10:10）&#10;2. 親子闖關（10:10–10:50）&#10;3. 小羊燈籠手作（10:50–11:20）&#10;4. 新年合照（11:20–11:30）"></textarea>
+<div class="f"><label for="body">活動內容</label><textarea id="body" style="min-height:500px" placeholder="年末運動計畫：你的專屬一對一教練課&#10;個人化訓練｜限時優惠&#10;&#10;年末是整理身體狀態的好時機。力康推出「年末運動計畫」，由教練根據你的身體狀況與目標，量身安排一對一的運動訓練與皮拉提斯課程。&#10;&#10;每個人的體能、生活習慣和想改善的地方都不同。在一對一的課堂裡，教練會陪你調整動作、設定步調，讓你練得安心，也練得有效。如果想有夥伴一起練習，也可以選擇一對二的方案。&#10;&#10;活動即日起至 115 年 12 月 31 日止，歡迎把握年底前的時間，替自己安排一段穩定的運動計畫"></textarea>
 <div class="hint">可以直接從備忘錄貼上。</div></div>
 <div class="f"><label for="memo">其他備註</label><textarea id="memo" style="min-height:90px" placeholder="沒有可以空白"></textarea></div>
 </div>
 <div id="oth" class="hide">
 <h2>設計內容</h2>
-<div class="f"><label for="otext">要放在設計上的文字</label><textarea id="otext" placeholder="例：&#10;施宏男 醫師&#10;內湖力康復健科診所 院長&#10;電話 02-1234-5678"></textarea>
+<div class="f"><label for="otext">要放在設計上的文字</label><textarea id="otext" style="min-height:540px" placeholder="例：&#10;汐止名片：&#10;&#10;許文彥 醫師&#10;專長：&#10;運動傷害&#10;術後復健&#10;骨骼肌肉疾病&#10;神經系統疾病&#10;超音波導引注射&#10;疼痛注射治療&#10;自體骨髓注射&#10;高濃度血小板血漿注射&#10;&#10;電話：02-2697-6711&#10;地址：新北市汐止區新台五路一段93號3樓&#10;&#10;(僅供參考)"></textarea>
 <div class="hint">可以直接從備忘錄貼上。</div></div>
 </div>
 <h2>素材上傳</h2>
-<div class="f"><label for="pics">照片／影片</label><input id="pics" type="file" multiple accept="image/*,video/*">
+<div class="f"><label for="pics">照片／影片／文件（任何檔案都可以）</label><input id="pics" type="file" multiple>
 <div class="hint" id="pcount">可以一次選多個檔案。</div></div>
 <div class="f"><label for="links">有自己的雲端連結請貼這裡</label><textarea id="links" style="min-height:70px" placeholder="例：Google 雲端硬碟或 LINE 相簿的連結"></textarea></div>
 
@@ -144,8 +144,8 @@ const rows=()=>[
 ['報名方式',val('how')],['開放報名時間',roc(val('open'))]];
 const isAct=()=>$('k1').checked;
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];
-$('units').innerHTML=UNITS.map((u,i)=>`<label><input type="checkbox" id="u${i}" value="${u}"><span>${u}</span></label>`).join('');
-const units=()=>UNITS.filter((u,i)=>$('u'+i).checked);
+$('unit').innerHTML='<option value="">請選擇申請單位</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');
+const units=()=>val('unit')?[val('unit')]:[];
 const upd=()=>{$('price').classList.toggle('hide',!$('paid').checked);$('act').classList.toggle('hide',!isAct());$('oth').classList.toggle('hide',isAct());const n=$('pics').files.length;$('pcount').textContent=n?`已選 ${n} 個檔案`:'可以一次選多個檔案。單一檔案超過 20MB 請改貼雲端連結。'};
 document.addEventListener('input',upd);document.addEventListener('change',upd);
 const say=(s,w)=>{$('msg').textContent=s;$('msg').className=w?'warn':''};
@@ -154,7 +154,7 @@ const run=async(fn,...a)=>{const r=await fetch(API,{method:'POST',credentials:'o
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
 const data=()=>({kind:isAct()?'活動':'其他',units:units(),who:val('who'),rows:isAct()?rows():[],body:val('body'),memo:val('memo'),otext:val('otext'),links:val('links')});
 $('send').addEventListener('click',async()=>{
-if(!units().length){say('請選擇申請單位',true);$('units').scrollIntoView({block:'center'});return}
+if(!units().length){say('請選擇申請單位',true);$('unit').focus();return}
 if(!val('who')){say('請填寫申請人',true);$('who').focus();return}
 if(isAct()&&!val('name')){say('請填寫活動名稱',true);$('name').focus();return}
 if(!isAct()&&!val('otext')&&!$('pics').files.length&&!val('links')){say('請填寫文字或上傳素材',true);$('otext').focus();return}

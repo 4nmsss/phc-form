@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>力康設計素材填寫表</title>
+<title>力康活動填寫表</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -49,38 +49,33 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .chips label:has(input:checked){background:var(--main);color:var(--on);border-color:var(--main)}
 .err{color:#c0392b;font-size:14px;margin-top:6px}
 #send:disabled{opacity:.6}
+.sess{border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin:0 0 12px}
+.sess .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:15px}
+.sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
+.bad{border-color:#c0392b!important}
 .go{background:var(--main);color:var(--on);width:100%;margin:16px 0}
 </style>
 </head>
 <body>
 <header>
-<h1>力康設計素材填寫</h1>
-<p>填好後按「產生檔案」，會整理成 Word 檔和文字。再到設計需求表單，把 Word 檔和照片上傳到「照片及文字內容」。不確定的欄位可以先空著，會自動寫「待確認」。</p>
+<h1>力康活動填寫表</h1>
+<p>每一格都要填，填好後按「產生檔案」，會整理成 Word 檔和文字。再到設計需求表單，把 Word 檔和照片上傳到「照片及文字內容」。</p>
 </header>
 <main>
 <form id="fm" autocomplete="off">
-<h2>這次是什麼需求？</h2>
-<div class="seg"><label><input type="radio" name="kind" id="k1" value="活動" checked><span>活動</span></label><label><input type="radio" name="kind" id="k2" value="其他"><span>其他設計</span></label></div>
-<div class="hint">※其他設計：名片、門診表、公告、臉書等。</div>
 <h2>基本資料</h2>
 <div class="f"><label for="unit">申請單位</label><select id="unit"></select></div>
-<div>
 <div class="f"><label for="who">申請人</label><input id="who" placeholder="王小明"></div>
-</div>
 
-<div id="act">
 <h2>活動資訊</h2>
 <div class="f"><label for="name">活動名稱</label><input id="name" placeholder="年末運動計畫"></div>
-<div class="f"><label for="date">活動日期</label><input id="date" type="date"></div>
-<div class="row">
-<div class="f"><label for="t1">開始時間</label><input id="t1" type="time"></div>
-<div class="f"><label for="t2">結束時間</label><input id="t2" type="time"></div>
-</div>
 <div class="f"><label for="place">活動地點</label><input id="place" placeholder="內湖力康運動表現中心"></div>
-<div class="row">
-<div class="f"><label for="who2">招生對象</label><input id="who2" placeholder="例：想培養運動習慣的人"></div>
-<div class="f"><label for="num">報名人數</label><input id="num" placeholder="14人"></div>
-</div>
+<div class="f"><label for="who2">招生對象（年齡）</label><input id="who2" placeholder="例：想培養運動習慣的人"></div>
+
+<h2>活動日期、時間與人數</h2>
+<div class="hint" style="margin:-2px 0 10px">同一天有兩個梯次、有兩個日期可以選、或兩天各一個梯次，都請按「新增梯次」，每個梯次填一組。</div>
+<div id="sess"></div>
+<div class="f"><button type="button" class="dl" id="addsess" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">＋ 新增梯次</button></div>
 
 <h2>報名</h2>
 <div class="f"><span class="lb">報名費用</span>
@@ -105,20 +100,13 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <h2>活動內容</h2>
 <div class="f"><label for="body">活動內容</label><textarea id="body" style="min-height:500px" placeholder="例：年末運動計畫：你的專屬一對一教練課&#10;個人化訓練｜限時優惠&#10;&#10;年末是整理身體狀態的好時機。力康推出「年末運動計畫」，由教練根據你的身體狀況與目標，量身安排一對一的運動訓練與皮拉提斯課程。&#10;&#10;每個人的體能、生活習慣和想改善的地方都不同。在一對一的課堂裡，教練會陪你調整動作、設定步調，讓你練得安心，也練得有效。如果想有夥伴一起練習，也可以選擇一對二的方案。&#10;&#10;活動即日起至 115 年 12 月 31 日止，歡迎把握年底前的時間，替自己安排一段穩定的運動計畫"></textarea>
 <div class="hint">可以直接從備忘錄貼上。</div></div>
-<div class="f"><label for="memo">其他備註</label><textarea id="memo" style="min-height:90px" placeholder="沒有可以空白"></textarea></div>
-</div>
-<div id="oth" class="hide">
-<h2>設計內容</h2>
-<div class="f"><label for="otext">要放在設計上的文字</label><textarea id="otext" style="min-height:540px" placeholder="例：&#10;汐止名片：&#10;&#10;許文彥 醫師&#10;專長：&#10;運動傷害&#10;術後復健&#10;骨骼肌肉疾病&#10;神經系統疾病&#10;超音波導引注射&#10;疼痛注射治療&#10;自體骨髓注射&#10;高濃度血小板血漿注射&#10;&#10;電話：02-2697-6711&#10;地址：新北市汐止區新台五路一段93號3樓&#10;&#10;(僅供參考)"></textarea>
-<div class="hint">可以直接從備忘錄貼上。</div></div>
-</div>
+<div class="f"><label for="memo">其他備註</label><textarea id="memo" style="min-height:90px" placeholder="沒有請填「無」"></textarea></div>
+
 <h2>空白範本</h2>
 <div class="hint" style="margin-bottom:10px">想先在電腦或備忘錄寫好也可以，寫好再上傳到設計需求表單。</div>
 <div class="f"><a class="dl" href="activity-template.docx" download="力康活動填寫表（範本）.docx">⬇ 下載活動填寫表 Word 範本</a></div>
 <div class="f"><button type="button" class="dl" id="memobtn" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 把活動範本存到手機備忘錄</button>
 <div class="hint" id="memohint">按下後選「備忘錄」（Android 可選 Keep 或其他記事 App），就會新增一則範本。</div></div>
-
-
 </form>
 </main>
 
@@ -144,74 +132,71 @@ const $=i=>document.getElementById(i);
 const wk='日一二三四五六';
 const roc=v=>{if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y-1911}/${m}/${d}（${wk[w]}）`};
 const val=i=>$(i).value.trim();
-const fee=()=>$('free').checked?'免費':$('paid').checked?('收費'+(val('price')?` 每人 ${val('price')} 元`:'')):'';
-const time=()=>val('t1')||val('t2')?`${val('t1')||'待確認'}-${val('t2')||'待確認'}`:'';
-const rows=()=>[
-['活動名稱',val('name')],
-['活動日期',roc(val('date'))],['活動時間',time()],['活動地點',val('place')],
-['招生對象(年齡)',val('who2')],['報名人數',val('num')],['報名費用',fee()],
-['報名方式',val('how')],['開放報名時間',roc(val('open'))]];
-const isAct=()=>$('k1').checked;
+const fee=()=>$('free').checked?'免費':$('paid').checked?('收費 每人 '+val('price')+' 元'):'';
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];
 $('unit').innerHTML='<option value="">請選擇申請單位</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');
-const units=()=>val('unit')?[val('unit')]:[];
-const upd=()=>{$('price').classList.toggle('hide',!$('paid').checked);$('act').classList.toggle('hide',!isAct());$('oth').classList.toggle('hide',isAct())};
-document.addEventListener('input',upd);document.addEventListener('change',upd);
+// 梯次
+const sessBox=$('sess');
+const renum=()=>{const cs=[...sessBox.children];cs.forEach((c,i)=>{c.querySelector('.ttl').textContent=cs.length>1?`第 ${i+1} 梯`:'梯次';c.querySelector('.del').classList.toggle('hide',cs.length<2)})};
+const addSess=()=>{const d=document.createElement('div');d.className='sess';
+ d.innerHTML='<div class="top"><span class="ttl"></span><button type="button" class="del">刪除這個梯次</button></div>'+
+ '<div class="f"><label>活動日期</label><input type="date" class="sd"></div>'+
+ '<div class="row"><div class="f"><label>開始時間</label><input type="time" class="s1"></div><div class="f"><label>結束時間</label><input type="time" class="s2"></div></div>'+
+ '<div class="f"><label>報名人數</label><input class="sn" placeholder="14人"></div>';
+ d.querySelector('.del').addEventListener('click',()=>{d.remove();renum()});sessBox.appendChild(d);renum();return d};
+addSess();
+$('addsess').addEventListener('click',()=>{const d=addSess();d.querySelector('.sd').focus()});
+const sessions=()=>[...sessBox.children].map(c=>({c,d:c.querySelector('.sd').value,t1:c.querySelector('.s1').value,t2:c.querySelector('.s2').value,n:c.querySelector('.sn').value.trim()}));
+const ppl=n=>/^\d+$/.test(n)?n+'人':n;
+const multi=(f)=>{const ss=sessions();return ss.length<2?f(ss[0]):ss.map((s,i)=>`第${i+1}梯：`+f(s)).join('\n')};
+const upd=()=>{$('price').classList.toggle('hide',!$('paid').checked)};
+document.addEventListener('input',e=>{upd();if(e.target.classList)e.target.classList.remove('bad')});document.addEventListener('change',upd);
 const say=(s,w)=>{$('msg').textContent=s;$('msg').className=w?'warn':''};
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSftd22JjGbN53QT5hfqCifu8hE1_ThtW3E35tMuxxG0ns4bmw/viewform';
 const X=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const TBD=v=>v||'待確認';
 // 依範本順序：申請單位、申請人、活動名稱、日期、時間、地點、招生對象、人數、費用、報名方式、開放報名、活動內容、其他備註
-const actVals=()=>[units()[0]||'',val('who'),TBD(val('name')),TBD(roc(val('date'))),TBD(time()),TBD(val('place')),TBD(val('who2')),TBD(val('num')),TBD(fee()),TBD(val('how')),TBD(roc(val('open'))),TBD(val('body')),val('memo')];
-const ACT_LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','開放報名時間','活動內容','其他備註'];
-const textOut=()=>{
- if(isAct()){const v=actVals();const L=['力康活動填寫表',''];ACT_LB.forEach((k,i)=>{if(i===11)L.push('','活動內容：',v[i],'');else if(i===12)L.push('其他備註：'+v[i]);else L.push(k+'：'+v[i])});return L.join('\n')}
- return ['力康設計文字內容','','申請單位：'+(units()[0]||''),'申請人：'+val('who'),'','要放在設計上的文字：',val('otext')].join('\n')};
-const fname=ext=>(isAct()?'活動資料_'+(val('name')||'未命名'):'設計文字_'+val('who'))+ext;
+const vals=()=>[val('unit'),val('who'),val('name'),multi(s=>roc(s.d)),multi(s=>`${s.t1}-${s.t2}`),val('place'),val('who2'),multi(s=>ppl(s.n)),fee(),val('how'),roc(val('open')),val('body'),val('memo')];
+const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','開放報名時間','活動內容','其他備註'];
+const textOut=()=>{const v=vals();const L=['力康活動填寫表',''];LB.forEach((k,i)=>{
+ if(i===11)L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
+const fname=ext=>'活動資料_'+(val('name')||'未命名').replace(/[\\/:*?"<>|]/g,'')+ext;
 const paras=(text,pPr,rPr)=>String(text).split('\n').map(l=>`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${X(l)}</w:t></w:r></w:p>`).join('');
-const fillTpl=xml=>{
- const v=actVals();let i=0;
+const fillTpl=xml=>{const v=vals();let i=0;
  return xml.replace(/<w:sdt>([\s\S]*?)<\/w:sdt>/g,(all,inner)=>{
   const k=i++;if(k>=v.length)return all;
-  let pr=inner.match(/<w:sdtPr>[\s\S]*?<\/w:sdtPr>/)[0].replace('<w:showingPlcHdr/>','');
+  const pr=inner.match(/<w:sdtPr>[\s\S]*?<\/w:sdtPr>/)[0].replace('<w:showingPlcHdr/>','');
   const c=inner.match(/<w:sdtContent>([\s\S]*)<\/w:sdtContent>/)[1];
   const rPr=((c.match(/<w:r(?: [^>]*)?>\s*(<w:rPr>[\s\S]*?<\/w:rPr>)/)||[])[1]||'').replace(/<w:rStyle w:val="ac"\/>/,'').replace(/<w:color [^>]*\/>/g,'');
   if(/^\s*<w:p[ >]/.test(c)){const pPr=(c.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)||[''])[0];return `<w:sdt>${pr}<w:sdtContent>${paras(v[k],pPr,rPr)}</w:sdtContent></w:sdt>`}
-  return `<w:sdt>${pr}<w:sdtContent><w:r>${rPr}<w:t xml:space="preserve">${X(v[k])}</w:t></w:r></w:sdtContent></w:sdt>`});
-};
-const simpleDocx=async text=>{
- const z=new JSZip();
- z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
- z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
- const rPr='<w:rPr><w:rFonts w:eastAsia="微軟正黑體"/><w:sz w:val="24"/></w:rPr>';
- const lines=text.split('\n');
- const body=`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:eastAsia="微軟正黑體"/><w:b/><w:sz w:val="32"/></w:rPr><w:t>${X(lines[0])}</w:t></w:r></w:p>`+paras(lines.slice(1).join('\n'),'',rPr);
- z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`);
- return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})};
+  return `<w:sdt>${pr}<w:sdtContent>${String(v[k]).split('\n').map((l,j)=>`<w:r>${rPr}${j?'<w:br/>':''}<w:t xml:space="preserve">${X(l)}</w:t></w:r>`).join('')}</w:sdtContent></w:sdt>`})};
 const makeWord=async()=>{
- if(!isAct())return simpleDocx(textOut());
  const r=await fetch('activity-template.docx',{cache:'no-cache'});if(!r.ok)throw new Error('讀不到範本');
  const z=await JSZip.loadAsync(await r.arrayBuffer());
  z.file('word/document.xml',fillTpl(await z.file('word/document.xml').async('string')).replace('填寫表(範本)','填寫表').replace('填寫表（範本）','填寫表'));
  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})};
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+// 必填檢查：回傳第一個沒填的 [名稱, 元素]
+const missing=()=>{
+ const need=[['申請單位','unit'],['申請人','who'],['活動名稱','name'],['活動地點','place'],['招生對象','who2']];
+ for(const [k,id] of need)if(!val(id))return [k,$(id)];
+ const ss=sessions();for(let i=0;i<ss.length;i++){const s=ss[i],p=ss.length>1?`第 ${i+1} 梯的`:'';
+  if(!s.d)return [p+'活動日期',s.c.querySelector('.sd')];if(!s.t1)return [p+'開始時間',s.c.querySelector('.s1')];
+  if(!s.t2)return [p+'結束時間',s.c.querySelector('.s2')];if(!s.n)return [p+'報名人數',s.c.querySelector('.sn')]}
+ if(!$('free').checked&&!$('paid').checked)return ['報名費用',$('free').closest('.seg')];
+ if($('paid').checked&&!val('price'))return ['收費金額',$('price')];
+ for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['活動內容','body'],['其他備註（沒有請填「無」）','memo']])if(!val(id))return [k,$(id)];
+ return null};
 let lastWord=null;
 $('send').addEventListener('click',async()=>{
-if(!units().length){say('請選擇申請單位',true);$('unit').focus();return}
-if(!val('who')){say('請填寫申請人',true);$('who').focus();return}
-if(isAct()&&!val('name')){say('請填寫活動名稱',true);$('name').focus();return}
-if(!isAct()&&!val('otext')){say('請填寫要放在設計上的文字',true);$('otext').focus();return}
-$('send').disabled=true;
-try{
-say('產生檔案中…');
-lastWord=await makeWord();
-save(lastWord,fname('.docx'));
-$('goform').href=FORM+'?usp=pp_url&entry.495326301='+encodeURIComponent(units()[0])+'&entry.820689134='+encodeURIComponent(val('who'));
-$('sharehint').textContent='';say('');
-$('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);
-}catch(e){say('產生失敗：'+(e&&e.message||e)+'。請再試一次。',true)}
-$('send').disabled=false;
-});
+ const m=missing();
+ if(m){say('還沒填：'+m[0],true);m[1].classList.add('bad');m[1].scrollIntoView({block:'center'});if(m[1].focus)m[1].focus({preventScroll:true});return}
+ $('send').disabled=true;
+ try{say('產生檔案中…');lastWord=await makeWord();save(lastWord,fname('.docx'));
+  $('goform').href=FORM+'?usp=pp_url&entry.495326301='+encodeURIComponent(val('unit'))+'&entry.820689134='+encodeURIComponent(val('who'));
+  $('sharehint').textContent='';say('');
+  $('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);
+ }catch(e){say('產生失敗：'+(e&&e.message||e)+'。請再試一次。',true)}
+ $('send').disabled=false});
 $('dlword').addEventListener('click',async()=>{save(lastWord||await makeWord(),fname('.docx'))});
 $('dltxt').addEventListener('click',()=>save(new Blob(['\ufeff'+textOut()],{type:'text/plain;charset=utf-8'}),fname('.txt')));
 $('sharetxt').addEventListener('click',async()=>{const t=textOut();
@@ -219,12 +204,11 @@ $('sharetxt').addEventListener('click',async()=>{const t=textOut();
  try{await navigator.clipboard.writeText(t);$('sharehint').textContent='已複製，可以貼到備忘錄或 LINE。'}catch(e){$('sharehint').textContent='無法自動複製，請改下載文字檔。'}});
 $('back').addEventListener('click',e=>{e.preventDefault();$('done').classList.add('hide');$('fm').parentElement.classList.remove('hide');$('bar').classList.remove('hide')});
 upd();
-const MEMO=['力康活動填寫表','','申請單位：','申請人：','活動名稱：','活動日期：','活動時間：','活動地點：','招生對象：','報名人數：','報名費用：','報名方式：（線上／現場／電話／其他）','開放報名時間：','','活動內容：','','','其他備註：',''].join('\n');
+const MEMO=['力康活動填寫表','','申請單位：','申請人：','活動名稱：','活動日期：（有多個梯次，每梯寫一行）','活動時間：','活動地點：','招生對象：','報名人數：','報名費用：','報名方式：（線上／現場／電話／其他）','開放報名時間：','','活動內容：','','','其他備註：',''].join('\n');
 $('memobtn').addEventListener('click',async()=>{
  if(navigator.share){try{await navigator.share({title:'力康活動填寫表',text:MEMO});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(MEMO);$('memohint').textContent='已複製範本，請打開備忘錄貼上。'}
- catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}
-});
+ catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}});
 }
 </script>
 </body>

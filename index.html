@@ -19,6 +19,10 @@ h2{font-size:15px;color:var(--main);margin:26px 0 8px}
 .f{margin:0 0 14px}
 label,.lb{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input,select,textarea{min-width:0;max-width:100%;display:block}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left;line-height:22px}
+input::-webkit-date-and-time-value{text-align:left}
+.dl{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;background:var(--card)}
 textarea{min-height:170px;resize:vertical;line-height:1.6}
 input::placeholder,textarea::placeholder{color:var(--mute)}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--main) 45%,transparent);outline-offset:1px;border-color:var(--main)}
@@ -109,9 +113,10 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="hint">可以直接從備忘錄貼上。</div></div>
 </div>
 <h2>素材上傳</h2>
-<div class="f"><label for="pics">照片／影片／文件）</label><input id="pics" type="file" multiple>
+<div class="f"><label for="pics">照片／影片／文件</label><input id="pics" type="file" multiple>
 <div class="hint" id="pcount">可以一次選多個檔案。</div></div>
 <div class="f"><label for="links">有自己的雲端連結請貼這裡</label><textarea id="links" style="min-height:70px" placeholder="例：Google 雲端硬碟或 LINE 相簿的連結"></textarea></div>
+<div class="f"><a class="dl" href="activity-template.docx" download="力康活動填寫表（範本）.docx">⬇ 下載活動填寫表 Word 範本</a></div>
 
 
 </form>

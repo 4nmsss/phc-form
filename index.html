@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>力康設計素材填寫</title>
+<title>力康設計素材填寫表</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="f"><label for="t1">開始時間</label><input id="t1" type="time"></div>
 <div class="f"><label for="t2">結束時間</label><input id="t2" type="time"></div>
 </div>
-<div class="f"><label for="place">活動地點</label><input id="place" placeholder="內湖力康復健科診所"></div>
+<div class="f"><label for="place">活動地點</label><input id="place" placeholder="內湖力康運動表現中心"></div>
 <div class="row">
 <div class="f"><label for="who2">招生對象</label><input id="who2" placeholder="例：想培養運動習慣的人"></div>
 <div class="f"><label for="num">報名人數</label><input id="num" placeholder="14人"></div>
@@ -140,7 +140,7 @@ const time=()=>val('t1')||val('t2')?`${val('t1')||'待確認'}-${val('t2')||'待
 const rows=()=>[
 ['活動名稱',val('name')],
 ['活動日期',roc(val('date'))],['活動時間',time()],['活動地點',val('place')],
-['招生對象',val('who2')],['報名人數',val('num')],['報名費用',fee()],
+['招生對象(年齡)',val('who2')],['報名人數',val('num')],['報名費用',fee()],
 ['報名方式',val('how')],['開放報名時間',roc(val('open'))]];
 const isAct=()=>$('k1').checked;
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];

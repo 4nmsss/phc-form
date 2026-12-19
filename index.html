@@ -65,7 +65,7 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .bad{border-color:#c0392b!important}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 header h1,header p{text-align:center;text-wrap:balance}
-header .tip{margin:16px auto 0;max-width:560px;list-style:none;font-size:14px;background:rgba(255,255,255,.13);border-radius:12px;padding:10px 14px}
+header .tip{margin:16px auto 0;max-width:560px;width:fit-content;list-style:none;font-size:14px;background:rgba(255,255,255,.13);border-radius:12px;padding:10px 14px}
 header .tip li{position:relative;padding-left:1.3em;margin-top:4px}header .tip li:first-child{margin-top:0}
 header .tip li::before{content:"⭑";position:absolute;left:0}
 .fh,.fr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 36px;gap:6px;align-items:center}
@@ -166,8 +166,8 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <h2 style="font-size:24px;color:var(--ink);margin-top:0">資料已整理好</h2>
 <p id="donetip">請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
 <div id="dlbox">
-<div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔（電腦用）</button></div>
-<div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機用）</button></div>
+<div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔</button></div>
+<div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔</button></div>
 <div class="f" id="w-img"><button type="button" class="dl" id="dlimg" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">🖼 儲存成圖片</button>
 <div class="hint" id="imghint">用 iPhone 的話，按下後選「儲存影像」，圖片就會存到相簿。</div></div>
 <div class="f" id="w-share"><button type="button" class="dl" id="sharetxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 存到備忘錄／複製文字</button>

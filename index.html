@@ -178,7 +178,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 {
 const $=i=>document.getElementById(i);
 const wk='日一二三四五六';
-const roc=v=>{if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y-1911}/${m}/${d}（${wk[w]}）`};
+const roc=v=>{if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y}/${m}/${d}（${wk[w]}）`};
 const val=i=>$(i).value.trim();
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];
 $('unit').innerHTML='<option value="">請選擇申請單位</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');
@@ -333,7 +333,7 @@ const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxT
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
 // 存成圖片：分區卡片版面，方便存到相簿留底
-const makeImg=()=>{const W=1080,P=48,CP=36,LC=200,FS=30,LH=46,c=document.createElement('canvas'),x=c.getContext('2d');
+const makeImg=()=>{const W=1080,P=48,CP=40,LC=230,FS=38,LH=56,c=document.createElement('canvas'),x=c.getContext('2d');
  const MAIN='#2f5d86',INK='#1b2733',MUTE='#6b7885',BG='#eef2f6',LINE='#e3e8ee';
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
  const wrap=(t,w,wt,sz)=>{x.font=font(wt,sz||FS);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
@@ -346,24 +346,24 @@ const makeImg=()=>{const W=1080,P=48,CP=36,LC=200,FS=30,LH=46,c=document.createE
   ['報名',[['報名費用',g('報名費用')],['報名方式',g('報名方式')],['報名連結',g('報名連結')],['開放報名',g('開放報名時間')],['洽詢方式',g('洽詢方式')]]],
   ['活動內容',[[null,g('活動內容')]]],['其他備註',[[null,g('其他備註')]]]];
  const CW=W-P*2,VW=CW-CP*2-LC,FW=CW-CP*2;
- const lay=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,k?VW:FW,400);return {k,ls,h:ls.length*LH+(k?32:12)}});
-  return {h,rs,H:CP+44+rs.reduce((a,r)=>a+r.h,0)+CP-14}});
- const name=g('活動名稱'),nl=wrap(name,CW,700,52);
- const HEAD=P+40+nl.length*66+56+P;
+ const lay=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,k?VW:FW,400);return {k,ls,h:ls.length*LH+(k?36:14)}});
+  return {h,rs,H:CP+56+rs.reduce((a,r)=>a+r.h,0)+CP-14}});
+ const name=g('活動名稱'),nl=wrap(name,CW,700,64);
+ const HEAD=P+46+nl.length*80+64+P;
  const H=HEAD+P/2+lay.reduce((a,s)=>a+s.H+24,0)+P/2;c.width=W;c.height=H;
  x.fillStyle=BG;x.fillRect(0,0,W,H);x.textBaseline='top';
  // 標題區
  x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);
- x.fillStyle='rgba(255,255,255,.75)';x.font=font(500,26);x.fillText('力康活動資料填寫表',P,P);
- x.fillStyle='#fff';x.font=font(700,52);nl.forEach((l,i)=>x.fillText(l,P,P+40+i*66));
- x.fillStyle='rgba(255,255,255,.85)';x.font=font(400,28);x.fillText(`${g('申請單位')}　｜　${g('申請人')}`,P,P+40+nl.length*66+14);
+ x.fillStyle='rgba(255,255,255,.75)';x.font=font(500,30);x.fillText('力康活動資料填寫表',P,P);
+ x.fillStyle='#fff';x.font=font(700,64);nl.forEach((l,i)=>x.fillText(l,P,P+46+i*80));
+ x.fillStyle='rgba(255,255,255,.85)';x.font=font(400,34);x.fillText(`${g('申請單位')}　｜　${g('申請人')}`,P,P+46+nl.length*80+14);
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
  let y=HEAD+P/2;
  lay.forEach(sec=>{x.fillStyle='#fff';rr(P,y,CW,sec.H,20);x.fill();
-  x.fillStyle=MAIN;x.fillRect(P+CP,y+CP+4,6,26);x.font=font(700,28);x.fillText(sec.h,P+CP+18,y+CP);
-  let yy=y+CP+44+6;
-  sec.rs.forEach((r,i)=>{if(i>0){x.fillStyle=LINE;x.fillRect(P+CP,yy-16,CW-CP*2,2)}
-   if(r.k){x.fillStyle=MUTE;x.font=font(500,26);x.fillText(r.k,P+CP,yy+3)}
+  x.fillStyle=MAIN;x.fillRect(P+CP,y+CP+5,7,32);x.font=font(700,36);x.fillText(sec.h,P+CP+18,y+CP);
+  let yy=y+CP+56+8;
+  sec.rs.forEach((r,i)=>{if(i>0){x.fillStyle=LINE;x.fillRect(P+CP,yy-19,CW-CP*2,2)}
+   if(r.k){x.fillStyle=MUTE;x.font=font(500,32);x.fillText(r.k,P+CP,yy+4)}
    x.fillStyle=INK;x.font=font(400,FS);r.ls.forEach((l,j)=>x.fillText(l,P+CP+(r.k?LC:0),yy+j*LH));yy+=r.h});
   y+=sec.H+24});
  return new Promise(res=>c.toBlob(res,'image/png'))};

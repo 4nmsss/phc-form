@@ -156,11 +156,15 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 
 <div id="done" class="hide" style="max-width:560px;margin:0 auto;padding:32px 20px 60px">
 <h2 style="font-size:24px;color:var(--ink);margin-top:0">資料已整理好</h2>
-<p>請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
-<div class="f"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔（電腦用）</button></div>
-<div class="f"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機用）</button></div>
-<div class="f"><button type="button" class="dl" id="sharetxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 存到備忘錄／複製文字</button>
+<p id="donetip">請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
+<div id="dlbox">
+<div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔（電腦用）</button></div>
+<div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機用）</button></div>
+<div class="f" id="w-img"><button type="button" class="dl" id="dlimg" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">🖼 存成圖片到相簿</button>
+<div class="hint" id="imghint">圖片方便自己留底或傳給主管確認。上傳到表單時，請用文字檔或 Word 檔，設計時才能直接複製文字。</div></div>
+<div class="f" id="w-share"><button type="button" class="dl" id="sharetxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 存到備忘錄／複製文字</button>
 <div class="hint" id="sharehint"></div></div>
+</div>
 <a id="goform" class="btn go" href="#" target="_top" style="margin-top:14px">前往設計需求表單</a>
 <p class="hint" style="margin-top:16px">要修改內容？<a href="#" id="back">回到填寫頁</a>（剛剛填的資料都還在）</p>
 </div>
@@ -240,7 +244,7 @@ const dates=()=>kind()==='長期'?`${roc(val('ls'))}～${roc(val('le'))}`:multi(
 const times=()=>kind()==='長期'?val('lt'):multi(s=>`${s.t1}-${s.t2}`);
 const counts=()=>kind()==='長期'?ppl(val('ln')):multi(s=>ppl(s.n));
 // 依範本順序：申請單位、申請人、活動名稱、日期、時間、地點、招生對象、人數、費用、報名方式、報名連結、洽詢方式、開放報名、活動內容、其他備註
-const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),val('who2'),counts(),fee(),val('how'),online()?val('link'):'',val('ask'),roc(val('open')),val('body'),val('memo')];
+const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),val('who2'),counts(),fee(),val('how'),(online()&&val('link'))||'無',val('ask'),roc(val('open')),val('body'),val('memo')||'無'];
 const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','報名連結','洽詢方式','開放報名時間','活動內容','其他備註'];
 const textOut=()=>{const v=vals();const L=['力康活動資料填寫表','','活動類型：'+kind()];LB.forEach((k,i)=>{
  if(k==='活動內容')L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
@@ -324,6 +328,30 @@ restore();
 document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);document.addEventListener('click',e=>{if(e.target.closest('#addsess,#addfee,.del,.fx'))saveDraft()});
 const clearAll=()=>{if(!confirm('確定要清除所有已填的資料，全部重填嗎？清除後無法復原。'))return;try{localStorage.removeItem(DK)}catch(e){}location.reload()};
 $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);
+// 手機：把「下載文字檔」和「存成圖片」排在最上面
+const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
+ $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
+// 存成圖片：把填寫內容畫成一張表格
+const makeImg=()=>{const W=1080,P=56,LW=230,FS=34,LH=52,c=document.createElement('canvas'),x=c.getContext('2d');
+ const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+ const wrap=(t,w,sz)=>{x.font=font(400,sz);const out=[];String(t||'').split('\n').forEach(par=>{let line='';for(const ch of par){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)});return out};
+ const v=vals(),rows=[['活動類型',kind()],...LB.map((k,i)=>[k,v[i]])];
+ const VW=W-P*2-LW-32;x.font=font(400,FS);const lines=rows.map(([k,t])=>wrap(t||'—',VW,FS));
+ const H=P+120+lines.reduce((a,l)=>a+Math.max(1,l.length)*LH+28,0)+P;c.width=W;c.height=H;
+ x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#2f5d86';x.fillRect(0,0,W,P+96);
+ x.fillStyle='#ffffff';x.font=font(700,46);x.textBaseline='middle';x.fillText('力康活動資料填寫表',P,(P+96)/2);
+ let y=P+120;x.textBaseline='top';
+ rows.forEach(([k],i)=>{const h=Math.max(1,lines[i].length)*LH+28;
+  if(i%2===0){x.fillStyle='#f4f7fa';x.fillRect(P-16,y-14,W-P*2+32,h)}
+  x.fillStyle='#2f5d86';x.font=font(700,FS);x.fillText(k,P,y);
+  x.fillStyle='#1b2733';x.font=font(400,FS);lines[i].forEach((l,j)=>x.fillText(l,P+LW+32,y+j*LH));y+=h});
+ return new Promise(res=>c.toBlob(res,'image/png'))};
+$('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ save(b,fname('.png'));$('imghint').textContent='已下載圖片。iPhone 請在下載項目中打開圖片，再按「分享」→「儲存影像」。'});
+// 按「前往設計需求表單」代表已經填完，清掉暫存，下次打開就是空白的
+$('goform').addEventListener('click',()=>{try{localStorage.removeItem(DK)}catch(e){}});
 }
 </script>
 </body>

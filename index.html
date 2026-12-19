@@ -332,17 +332,25 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
-// 存成圖片：和文字檔相同的簡單排版（白底黑字，一行一個欄位）
-const makeImg=()=>{const W=1080,P=56,FS=38,LH=58,c=document.createElement('canvas'),x=c.getContext('2d');
+// 存成圖片：兩欄表格（左欄位名稱、右內容），和 Word 範本同樣的框線風格
+const makeImg=()=>{const W=1080,P=40,LC=230,PD=22,c=document.createElement('canvas'),x=c.getContext('2d');
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
  const wrap=(t,w,sz)=>{x.font=font(400,sz);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
   // 英數字整組不拆開；標點符號不放在行首
   const tk=par.match(/[（(]?(?:[A-Za-z0-9.:\/\-]+(?:（.）)?|.)[，。、）)：]?/gu)||[];
   for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0}else line+=w0}out.push(line)});return out};
+ const v=vals(),rows=[['活動類型',kind()],...LB.map((k,i)=>[k,v[i]||'—'])];
+ const plan=fs=>{const lh=Math.round(fs*1.45),L=rows.map(([k,t])=>wrap(t,W-P*2-LC-PD*2,fs));
+  const RH=L.map((l,i)=>l.length*lh+PD*2-Math.round(fs*0.3)+(rows[i][0]==='活動內容'?lh:0));return {fs,lh,L,RH,H:150+RH.reduce((a,b)=>a+b,0)+P}};
  // iPhone 的圖片高度上限約 15000 像素；內容非常長時才把字縮小
- let fs=FS,lh=LH,L;for(;;){L=wrap(textOut(),W-P*2,fs);if(P*2+L.length*lh<=14000||fs<=20)break;fs-=2;lh=Math.round(fs*1.5)}
- c.width=W;c.height=P*2+L.length*lh;x.fillStyle='#fff';x.fillRect(0,0,W,c.height);
- x.fillStyle='#1b2733';x.font=font(400,fs);x.textBaseline='top';L.forEach((l,i)=>x.fillText(l,P,P+i*lh));
+ let pl=plan(36);for(let f=34;pl.H>14000&&f>=18;f-=2)pl=plan(f);
+ const {fs,lh,L,RH,H}=pl;c.width=W;c.height=H;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';
+ x.fillStyle='#1b2733';x.font=font(700,46);x.fillText('力康活動資料填寫表',W/2,P);x.textAlign='left';
+ let y=130;x.strokeStyle='#1b2733';x.lineWidth=2;
+ rows.forEach(([k],i)=>{x.fillStyle='#f2f2f2';x.fillRect(P,y,LC,RH[i]);x.strokeRect(P,y,LC,RH[i]);x.strokeRect(P+LC,y,W-P*2-LC,RH[i]);
+  x.fillStyle='#1b2733';x.font=font(700,Math.round(fs*0.92));x.textAlign='center';x.fillText(k,P+LC/2,y+PD);x.textAlign='left';
+  x.font=font(400,fs);L[i].forEach((l,j)=>x.fillText(l,P+LC+PD,y+PD+j*lh));y+=RH[i]});
  return new Promise(res=>c.toBlob(res,'image/png'))};
 $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}

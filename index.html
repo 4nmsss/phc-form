@@ -351,7 +351,8 @@ if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word','w-pdf'].forEach
  $('donetip').innerHTML='請按「下載文字檔」或「儲存成圖片」，再到設計需求表單，把檔案和照片一起上傳到「照片及文字內容」。'}
 // 存成圖片：照 Word 範本的四欄表格排版，固定 A4 直式比例（1080×1527），每張大小都一樣
 // 「活動內容」那一格填滿剩下的高度；內容太多時只縮小那一格的字
-const makeImg=()=>{const W=1080,H=1527,P=40,TW=W-P*2,LC=150,VC=(TW-LC*2)/2,PD=16,TOP=150,c=document.createElement('canvas'),x=c.getContext('2d');
+// pdf=true：照 Word 檔的樣子（上下左右 2 公分邊界、標題、欄名、底下的 ※ 說明，欄名不加底色）
+const makeImg=(pdf)=>{const W=1080,H=1527,P=pdf?103:40,TW=W-P*2,LC=pdf?160:150,VC=(TW-LC*2)/2,PD=pdf?9:16,K=pdf?2:1,TOP=pdf?P+80:150,c=document.createElement('canvas'),x=c.getContext('2d');
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
  const wrap=(t,w,sz,wt)=>{x.font=font(wt||400,sz);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
   // 英數字整組不拆開；標點符號不放在行首
@@ -359,23 +360,25 @@ const makeImg=()=>{const W=1080,H=1527,P=40,TW=W-P*2,LC=150,VC=(TW-LC*2)/2,PD=16
   for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0}else line+=w0}out.push(line)});return out};
  const v=vals(),g=k=>v[LB.indexOf(k)]||'—';
  const R=[['申請單位',g('申請單位'),'申請人',g('申請人')],['活動名稱',g('活動名稱')],['活動日期',g('活動日期'),'活動時間',g('活動時間')],['活動地點',g('活動地點')],
-  ['招生對象',g('招生對象'),'報名人數',g('報名人數')],['報名費用',g('報名費用'),'報名方式',g('報名方式')],['報名連結',g('報名連結'),'洽詢方式',g('洽詢方式')],
+  [pdf?'招生對象\n(年齡)':'招生對象',g('招生對象'),'報名人數',g('報名人數')],['報名費用',g('報名費用'),'報名方式',g('報名方式')],[pdf?'報名連結\n(選填)':'報名連結',g('報名連結'),'洽詢方式',g('洽詢方式')],
   ['開放報名\n時間',g('開放報名時間')],['活動內容',g('活動內容')],['其他備註',g('其他備註')]];
- const BODY=8,BOT=H-P;
+ const NOTE='※ 如有特定需要放的照片或需要影片宣傳，請提供照片跟影片素材。',BODY=8,BOT=H-P-(pdf?56:0);
  const cellsOf=r=>r.length===4?[[LC,r[0],1],[VC,r[1],0],[LC,r[2],1],[VC,r[3],0]]:[[LC,r[0],1],[TW-LC,r[1],0]];
  const lay=fs=>{const lh=Math.round(fs*1.4);return R.map((r,i)=>{const cs=cellsOf(r).map(([w,t,b])=>({w,t,b,ls:wrap(t,w-PD*2,b?Math.round(fs*0.88):fs,b?700:400)}));
   return {cs,lh,fs,h:i===BODY?0:Math.max(...cs.map(q=>q.ls.length))*lh+PD*2}})};
  // 內容多時，整張表一起縮小字級（最小 22），還放不下才只縮「活動內容」那一格
- const fit=fs=>{const rows=lay(fs),bodyH=BOT-TOP-rows.reduce((a,r)=>a+r.h,0);rows[BODY].h=bodyH;
-  const bl=wrap(g('活動內容'),TW-LC-PD*2,fs);return {rows,bodyH,ok:bodyH>=120&&bl.length*Math.round(fs*1.4)+PD*2<=bodyH}};
- let fs=30,F=fit(fs);while(!F.ok&&fs>22){fs--;F=fit(fs)}
+ const fit=fs=>{const rows=lay(fs),av=BOT-TOP-rows.reduce((a,r)=>a+r.h,0),bl=wrap(g('活動內容'),TW-LC-PD*2,fs),need=bl.length*Math.round(fs*1.4)+PD*2;
+  // PDF 和 Word 一樣：表格不撐滿整頁，「活動內容」至少約 6 公分高，內容多才往下長
+  const bodyH=pdf?Math.min(av,Math.max(300,need)):av;rows[BODY].h=bodyH;return {rows,bodyH,ok:av>=120&&need<=av}};
+ let fs=pdf?21:30,F=fit(fs);while(!F.ok&&fs>(pdf?16:22)){fs--;F=fit(fs)}
  const rows=F.rows,bodyH=F.bodyH;
  let bf=fs,bl;for(;;){bl=wrap(g('活動內容'),TW-LC-PD*2,bf);if(bl.length*Math.round(bf*1.4)+PD*2<=bodyH||bf<=16)break;bf-=1}
  const blh=Math.round(bf*1.4),maxL=Math.floor((bodyH-PD*2)/blh);if(bl.length>maxL){bl=bl.slice(0,maxL-1);bl.push('……（內容較長，完整內容請看文字檔）')}
- c.width=W;c.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';
- x.fillStyle='#1b2733';x.font=font(700,46);x.fillText('力康活動資料填寫表',W/2,P);x.fillStyle='#6b7885';x.font=font(400,26);x.fillText('活動類型：'+kind(),W/2,P+62);
+ c.width=W*K;c.height=H*K;x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';
+ x.fillStyle='#1b2733';x.font=font(700,pdf?36:46);x.fillText('力康活動資料填寫表',W/2,P);if(!pdf){x.fillStyle='#6b7885';x.font=font(400,26);x.fillText('活動類型：'+kind(),W/2,P+62)}
+ else{x.textAlign='left';x.font=font(400,22);x.fillText(NOTE,P,TOP+rows.reduce((a,r)=>a+r.h,0)+14);x.textAlign='center'}
  let y=TOP;x.strokeStyle='#1b2733';x.lineWidth=2;
- rows.forEach((r,i)=>{let cx=P;r.cs.forEach(q=>{if(q.b){x.fillStyle='#f2f2f2';x.fillRect(cx,y,q.w,r.h)}x.strokeRect(cx,y,q.w,r.h);x.fillStyle='#1b2733';
+ rows.forEach((r,i)=>{let cx=P;r.cs.forEach(q=>{if(q.b&&!pdf){x.fillStyle='#f2f2f2';x.fillRect(cx,y,q.w,r.h)}x.strokeRect(cx,y,q.w,r.h);x.fillStyle='#1b2733';
    // 用文字中線定位，讓每一格的文字上下置中（活動內容維持從上方開始）
    const ls=i===BODY&&!q.b?bl:q.ls,lh=i===BODY&&!q.b?blh:r.lh,n=ls.length;x.textBaseline='middle';
    if(q.b){x.font=font(700,Math.round(r.fs*0.88));x.textAlign='center';ls.forEach((l,k)=>x.fillText(l,cx+q.w/2,y+r.h/2+(k-(n-1)/2)*lh))}
@@ -388,7 +391,7 @@ $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  save(b,fname('.png'));$('imghint').textContent='已下載圖片。iPhone 請在下載項目中打開圖片，再按「分享」→「儲存影像」。'});
 // PDF：把 A4 表格圖片轉成 JPEG，放進一頁 A4 的 PDF（外觀和圖片相同）
-const makePdf=async()=>{const bm=await createImageBitmap(await makeImg()),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+const makePdf=async()=>{const bm=await createImageBitmap(await makeImg(true)),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);
  const jb=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer());
  const PW=595.28,PH=841.89,s=Math.min(PW/c.width,PH/c.height),w=(c.width*s).toFixed(2),h=(c.height*s).toFixed(2),ox=((PW-w)/2).toFixed(2),oy=((PH-h)/2).toFixed(2);

@@ -332,8 +332,8 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
-// 存成圖片：單欄由上往下排列，盡量放進直式 3:4（1080×1440），字級自動縮放
-const makeImg=()=>{const W=1080,H0=1440,P=36,G=16,HEAD=120,c=document.createElement('canvas'),x=c.getContext('2d');
+// 存成圖片：單欄由上往下排列，固定大字，高度跟著內容走
+const makeImg=()=>{const W=1080,P=36,G=16,HEAD=130,c=document.createElement('canvas'),x=c.getContext('2d');
  const MAIN='#2f5d86',INK='#1b2733',MUTE='#6b7885',BG='#eef2f6',LINE='#e3e8ee';
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
  const wrap=(t,w,sz)=>{x.font=font(400,sz);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
@@ -350,12 +350,11 @@ const makeImg=()=>{const W=1080,H0=1440,P=36,G=16,HEAD=120,c=document.createElem
   const cards=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,CW-cp*2-(k?lc:0),fs);return {k,ls,h:ls.length*lh+rg}});
    return {h,rs,H:cp+hd+Math.round(fs*0.45)+rs.reduce((a,r)=>a+r.h,0)-rg+cp}});
   return {fs,lh,cp,lc,hd,rg,cards,H:HEAD+P+cards.reduce((a,c)=>a+c.H,0)+G*(cards.length-1)+P}};
- let pl;for(let fs=34;fs>=22;fs--){pl=plan(fs);if(pl.H<=H0)break}
- const H=Math.max(H0,pl.H);c.width=W;c.height=H;const {fs,lh,cp,lc,hd,rg}=pl;
+ const pl=plan(38),H=pl.H;c.width=W;c.height=H;const {fs,lh,cp,lc,hd,rg}=pl;
  // 還有剩下的空間就平均分給卡片之間，讓版面上下撐滿
- const gap=G+(H-pl.H)/(pl.cards.length+1);
+ const gap=G+8;
  x.fillStyle=BG;x.fillRect(0,0,W,H);
- x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);x.fillStyle='#fff';x.font=font(700,46);x.textBaseline='middle';x.fillText('力康活動資料填寫表',P+4,HEAD/2);x.textBaseline='top';
+ x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);x.fillStyle='#fff';x.font=font(700,50);x.textBaseline='middle';x.fillText('力康活動資料填寫表',P+4,HEAD/2);x.textBaseline='top';
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
  let y=HEAD+P+(gap-G);
  pl.cards.forEach(cd=>{x.fillStyle='#fff';rr(P,y,CW,cd.H,18);x.fill();

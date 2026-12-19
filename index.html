@@ -174,23 +174,16 @@ const roc=v=>{if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w=new 
 const val=i=>$(i).value.trim();
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];
 $('unit').innerHTML='<option value="">請選擇申請單位</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');
-// 點擊音效（Web Audio 合成，手機靜音時可能聽不到）
-let ac=null;
-const tick=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();if(ac.state==='suspended')ac.resume();
- const n=Math.floor(ac.sampleRate*0.018),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2600;f.Q.value=0.8;g.gain.value=0.6;
- s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}};
 // 手機震動回饋：Android 用 vibrate；iPhone（iOS 18 以後）用系統開關的觸覺回饋
 // 下拉選單和日期時間欄位不震動，因為 iPhone 的震動做法會把剛打開的選擇器關掉
 const hs=document.createElement('label');hs.setAttribute('aria-hidden','true');hs.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
 hs.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hs);
 const buzz=()=>{try{if(navigator.vibrate)navigator.vibrate(12);else hs.click()}catch(e){}};
-// 只有真的點下去（手指放開、沒有滑動）才發出音效，輕觸或滑動頁面時不會響
+// 只有真的點下去（手指放開、沒有滑動）才震動，輕觸或滑動頁面時不會震
 let lastTap=0;
 const TAP='button,.seg label,.chk,a.dl,a.btn,select,input[type=date],input[type=time]';
 document.addEventListener('click',e=>{if(!e.isTrusted||e.target===hs||hs.contains(e.target))return;const t=e.target.closest&&e.target.closest(TAP);if(!t)return;
- const now=Date.now();if(now-lastTap<80)return;lastTap=now;tick();if(!t.matches('select,input'))buzz()});
+ const now=Date.now();if(now-lastTap<80)return;lastTap=now;if(!t.matches('select,input'))buzz()});
 // 活動類型
 const KH={'單次':'只有一天、一個時段的活動。','梯次':'同一個活動分好幾場：同一天兩個時段、有兩個日期可以選，或兩天各一場，都請按「新增梯次」，每場填一組。','長期':'一段期間內都可以參加的活動，例如 1/1 到 1/31。'};
 const kind=()=>document.querySelector('input[name=kind]:checked').value;

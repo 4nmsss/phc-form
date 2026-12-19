@@ -57,13 +57,25 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .sess .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:15px}
 .sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
 .bad{border-color:#c0392b!important}
+.seg3{grid-template-columns:1fr 1fr 1fr}
+header p.tip{font-size:14px;margin-top:10px}
+.fh,.fr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 36px;gap:6px;align-items:center}
+.early .fh,.early .fr{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 36px}
+.fh{font-size:13px;color:var(--mute);margin:10px 0 4px}
+.fr{margin-bottom:6px}.fr input{padding:11px 8px}
+.fe,.eb{display:none}.early .fe,.early .eb{display:block}
+.fx{background:none;color:#c0392b;min-height:46px;font-weight:400;font-size:20px;padding:0}
+.fx.off{visibility:hidden}
+.chk{display:flex;align-items:center;gap:10px;font-weight:400;margin:10px 0 0;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--main)}
 .go{background:var(--main);color:var(--on);width:100%;margin:16px 0}
 </style>
 </head>
 <body>
 <header>
 <h1>力康活動資料填寫表</h1>
-<p>舉辦活動請填寫這些資訊，填寫完畢後按「產生檔案」，會整理成 Word 檔和文字。再回到設計需求表單，把 Word 檔和照片上傳到「照片及文字內容」。</p>
+<p>嗨，準備好在力康舉辦活動了嗎？<br>那我們來填寫完整的活動資訊。<br>填寫完畢即可產生一份完整的文件檔給你 ( ˶'ᵕ'˶)و.ᐟ.ᐟ</p>
+<p class="tip">⭑ 產生的文件檔可上傳至設計需求表單的「照片及文字內容」。<br>⭑ 用手機的話，可以選「下載文字檔」或「存到備忘錄／複製文字」。</p>
 </header>
 <main>
 <form id="fm" autocomplete="off">
@@ -77,14 +89,30 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <div class="f"><label for="who2">招生對象（年齡）</label><input id="who2" placeholder="例：想培養運動習慣的人"></div>
 
 <h2>活動日期、時間與人數</h2>
-<div class="hint" style="margin:-2px 0 10px">同一天有兩個梯次、有兩個日期可以選、或兩天各一個梯次，都請按「新增梯次」，每個梯次填一組。</div>
+<div class="f"><span class="lb">活動類型</span>
+<div class="seg seg3"><label><input type="radio" name="kind" value="單次" checked><span>單次</span></label><label><input type="radio" name="kind" value="梯次"><span>梯次</span></label><label><input type="radio" name="kind" value="長期"><span>長期</span></label></div>
+<div class="hint" id="kindhint"></div></div>
+<div id="sesswrap">
 <div id="sess"></div>
-<div class="f"><button type="button" class="dl" id="addsess" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">＋ 新增梯次</button></div>
+<div class="f" id="addwrap"><button type="button" class="dl" id="addsess" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">＋ 新增梯次</button></div>
+</div>
+<div id="longwrap" class="hide">
+<div class="row"><div class="f"><label for="ls">開始日期</label><input type="date" id="ls"></div><div class="f"><label for="le">結束日期</label><input type="date" id="le"></div></div>
+<div class="f"><label for="lt">活動時段</label><input id="lt" placeholder="例：週一到週五 9:00-21:00"></div>
+<div class="f"><label for="ln">報名人數</label><input id="ln" placeholder="例：不限、每班 10 人"></div>
+</div>
 
 <h2>報名</h2>
 <div class="f"><span class="lb">報名費用</span>
 <div class="seg"><label><input type="radio" name="fee" id="free" value="免費"><span>免費</span></label><label><input type="radio" name="fee" id="paid" value="收費"><span>收費</span></label></div>
-<input id="price" class="hide" inputmode="numeric" placeholder="每人金額，例如 300" style="margin-top:8px">
+<div id="feewrap" class="hide">
+<div class="fh"><span>收費項目</span><span>原價</span><span class="eb">早鳥價</span><span></span></div>
+<div id="feebox"></div>
+<button type="button" class="dl" id="addfee" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px;margin-top:4px">＋ 新增一列（各館、項目不同時）</button>
+<label class="chk"><input type="checkbox" id="early">有早鳥優惠</label>
+<div class="f hide" id="earlywrap" style="margin-top:6px"><label for="edate">早鳥優惠截止日</label><input type="date" id="edate"></div>
+<div class="hint">只有一種收費時，項目可以空白，例如原價寫「300 元」。</div>
+</div>
 </div>
 <div class="f"><label for="how">報名方式</label>
 <select id="how">
@@ -99,16 +127,18 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 <option>線上＋現場＋電話</option>
 <option>其他（請寫在其他備註）</option>
 </select></div>
+<div class="f hide" id="linkwrap"><label for="link">報名連結（選填）</label><input id="link" type="url" inputmode="url" placeholder="還沒有可以空白，之後再補"></div>
 <div class="f"><label for="open">開放報名時間</label><input id="open" type="date"></div>
+<div class="f"><label for="ask">洽詢方式</label><input id="ask" placeholder="例：02-XXXX-XXXX、LINE 官方帳號"></div>
 
 <h2>活動內容</h2>
-<div class="f"><label for="body">活動說明</label><textarea id="body" style="min-height:500px" placeholder="例：年末運動計畫：你的專屬一對一教練課&#10;個人化訓練｜限時優惠&#10;&#10;年末是整理身體狀態的好時機。力康推出「年末運動計畫」，由教練根據你的身體狀況與目標，量身安排一對一的運動訓練與皮拉提斯課程。&#10;&#10;每個人的體能、生活習慣和想改善的地方都不同。在一對一的課堂裡，教練會陪你調整動作、設定步調，讓你練得安心，也練得有效。如果想有夥伴一起練習，也可以選擇一對二的方案。&#10;&#10;活動即日起至 115 年 12 月 31 日止，歡迎把握年底前的時間，替自己安排一段穩定的運動計畫"></textarea>
+<div class="f"><label for="body">活動說明</label><textarea id="body" style="min-height:260px" placeholder="請敘述這場活動中會有哪些內容…（例如活動流程、講師或帶領人）"></textarea>
 <div class="hint">可以直接從備忘錄貼上。</div></div>
 <div class="f"><label for="memo">其他備註</label><textarea id="memo" style="min-height:90px" placeholder="沒有可以空白"></textarea></div>
 
 <h2>空白範本</h2>
 <div class="hint" style="margin-bottom:10px">想先在電腦或備忘錄寫好也可以，寫好再上傳到設計需求表單。</div>
-<div class="f"><a class="dl" href="activity-template.docx" download="力康活動填寫表（範本）.docx">⬇ 下載活動填寫表 Word 空白範本</a></div>
+<div class="f"><a class="dl" href="activity-template.docx" download="力康活動資料填寫表（範本）.docx">⬇ 下載活動資料填寫表 Word 空白範本</a></div>
 <div class="f"><button type="button" class="dl" id="memobtn" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 把空白活動範本存到手機備忘錄</button>
 <div class="hint" id="memohint">按下後選「備忘錄」（Android 可選 Keep 或其他記事 App），就會新增一則範本。</div></div>
 </form>
@@ -136,33 +166,72 @@ const $=i=>document.getElementById(i);
 const wk='日一二三四五六';
 const roc=v=>{if(!v)return'';const [y,m,d]=v.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return `${y-1911}/${m}/${d}（${wk[w]}）`};
 const val=i=>$(i).value.trim();
-const fee=()=>$('free').checked?'免費':$('paid').checked?('收費 每人 '+val('price')+' 元'):'';
 const UNITS=['內湖診所','內湖管中','汐止診所','汐止管中','天母診所','天母管中','萬隆診所','萬隆管中','總公司'];
 $('unit').innerHTML='<option value="">請選擇申請單位</option>'+UNITS.map(u=>`<option>${u}</option>`).join('');
+// 點擊音效（Web Audio 合成，手機靜音時可能聽不到）
+let ac=null;
+const tick=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();if(ac.state==='suspended')ac.resume();
+ const n=Math.floor(ac.sampleRate*0.018),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2600;f.Q.value=0.8;g.gain.value=0.6;
+ s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.seg label,.chk,a.dl,a.btn,select,input[type=date],input[type=time]'))tick()},{passive:true});
+// 活動類型
+const KH={'單次':'只有一天、一個時段的活動。','梯次':'同一個活動分好幾場：同一天兩個時段、有兩個日期可以選，或兩天各一場，都請按「新增梯次」，每場填一組。','長期':'一段期間內都可以參加的活動，例如 1/1 到 1/31。'};
+const kind=()=>document.querySelector('input[name=kind]:checked').value;
 // 梯次
 const sessBox=$('sess');
-const renum=()=>{const cs=[...sessBox.children];cs.forEach((c,i)=>{c.querySelector('.ttl').textContent=cs.length>1?`第 ${i+1} 梯`:'梯次';c.querySelector('.del').classList.toggle('hide',cs.length<2)})};
+const renum=()=>{const cs=[...sessBox.children],one=kind()==='單次';cs.forEach((c,i)=>{c.classList.toggle('hide',one&&i>0);c.querySelector('.top').classList.toggle('hide',one);c.querySelector('.ttl').textContent=cs.length>1?`第 ${i+1} 梯`:'第 1 梯';c.querySelector('.del').classList.toggle('hide',cs.length<2)})};
 const addSess=()=>{const d=document.createElement('div');d.className='sess';
  d.innerHTML='<div class="top"><span class="ttl"></span><button type="button" class="del">刪除這個梯次</button></div>'+
  '<div class="f"><label>活動日期</label><input type="date" class="sd"></div>'+
  '<div class="row"><div class="f"><label>開始時間</label><input type="time" class="s1"></div><div class="f"><label>結束時間</label><input type="time" class="s2"></div></div>'+
  '<div class="f"><label>報名人數</label><input class="sn" placeholder="14人"></div>';
- d.querySelector('.del').addEventListener('click',()=>{d.remove();renum()});sessBox.appendChild(d);renum();return d};
+ d.querySelector('.del').addEventListener('click',()=>{d.remove();renum();syncFee()});sessBox.appendChild(d);renum();return d};
 addSess();
-$('addsess').addEventListener('click',()=>{const d=addSess();d.querySelector('.sd').focus()});
-const sessions=()=>[...sessBox.children].map(c=>({c,d:c.querySelector('.sd').value,t1:c.querySelector('.s1').value,t2:c.querySelector('.s2').value,n:c.querySelector('.sn').value.trim()}));
+$('addsess').addEventListener('click',()=>{const d=addSess();syncFee();d.querySelector('.sd').focus()});
+const sessions=()=>{const cs=[...sessBox.children];return (kind()==='單次'?cs.slice(0,1):cs).map(c=>({c,d:c.querySelector('.sd').value,t1:c.querySelector('.s1').value,t2:c.querySelector('.s2').value,n:c.querySelector('.sn').value.trim()}))};
 const ppl=n=>/^\d+$/.test(n)?n+'人':n;
-const multi=(f)=>{const ss=sessions();return ss.length<2?f(ss[0]):ss.map((s,i)=>`第${i+1}梯：`+f(s)).join('\n')};
-const upd=()=>{$('price').classList.toggle('hide',!$('paid').checked)};
-document.addEventListener('input',e=>{upd();if(e.target.classList)e.target.classList.remove('bad')});document.addEventListener('change',upd);
+const multi=f=>{const ss=sessions();return ss.length<2?f(ss[0]):ss.map((s,i)=>`第${i+1}梯：`+f(s)).join('\n')};
+// 收費表
+const feeBox=$('feebox');
+const feeRows=()=>[...feeBox.children].map(r=>({r,i:r.querySelector('.fi').value.trim(),p:r.querySelector('.fp').value.trim(),e:r.querySelector('.fe').value.trim()}));
+const renumFee=()=>{const rs=[...feeBox.children];rs.forEach(r=>r.querySelector('.fx').classList.toggle('off',rs.length<2));feeBox.querySelector('.fi').placeholder=rs.length<2?'可空白':'例：一對一'};
+const addRow=()=>{const r=document.createElement('div');r.className='fr';
+ r.innerHTML='<input class="fi" placeholder="例：一對一" aria-label="收費項目"><input class="fp" placeholder="300 元" aria-label="原價"><input class="fe" placeholder="250 元" aria-label="早鳥價"><button type="button" class="fx" aria-label="刪除這一列">×</button>';
+ r.querySelector('.fi').addEventListener('input',()=>delete r.dataset.auto);
+ r.querySelector('.fx').addEventListener('click',()=>{if(feeBox.children.length>1){r.remove();renumFee()}});
+ feeBox.appendChild(r);renumFee();return r};
+addRow();
+$('addfee').addEventListener('click',()=>{addRow().querySelector('.fi').focus()});
+// 梯次活動：收費表自動帶出「第N梯」
+const syncFee=()=>{const n=kind()==='梯次'?sessBox.children.length:0;let rs=[...feeBox.children];
+ if(n>1)for(let i=0;i<n;i++){const r=rs[i]||addRow(),fi=r.querySelector('.fi');if(!fi.value||r.dataset.auto){fi.value=`第${i+1}梯`;r.dataset.auto=1}}
+ rs=[...feeBox.children];
+ for(let i=rs.length-1;i>=Math.max(n>1?n:1,1);i--){const r=rs[i];if(r.dataset.auto&&!r.querySelector('.fp').value&&!r.querySelector('.fe').value)r.remove()}
+ if(n<2)[...feeBox.children].forEach(r=>{if(r.dataset.auto){if(!r.querySelector('.fp').value&&!r.querySelector('.fe').value)r.querySelector('.fi').value='';delete r.dataset.auto}});
+ renumFee()};
+const money=s=>/^\d[\d,]*$/.test(s)?s+' 元':s;
+const fee=()=>{if($('free').checked)return'免費';if(!$('paid').checked)return'';const E=$('early').checked;
+ const L=feeRows().filter(x=>x.i||x.p||x.e).map(x=>{const p=E&&x.e?`原價 ${money(x.p)}，早鳥價 ${money(x.e)}`:money(x.p);return x.i?`${x.i}：${p}`:p});
+ if(E&&val('edate'))L.push('早鳥優惠至 '+roc(val('edate')));return L.join('\n')};
+const online=()=>/線上|臉書/.test(val('how'));
+const upd=()=>{const k=kind();$('kindhint').textContent=KH[k];$('sesswrap').classList.toggle('hide',k==='長期');$('longwrap').classList.toggle('hide',k!=='長期');$('addwrap').classList.toggle('hide',k!=='梯次');
+ $('feewrap').classList.toggle('hide',!$('paid').checked);$('feewrap').classList.toggle('early',$('early').checked);$('earlywrap').classList.toggle('hide',!$('early').checked);
+ $('linkwrap').classList.toggle('hide',!online())};
+document.addEventListener('input',e=>{upd();if(e.target.classList)e.target.classList.remove('bad')});
+document.addEventListener('change',e=>{if(e.target.name==='kind'){renum();syncFee()}if(e.target.id==='paid')syncFee();upd()});
 const say=(s,w)=>{$('msg').textContent=s;$('msg').className=w?'warn':''};
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSftd22JjGbN53QT5hfqCifu8hE1_ThtW3E35tMuxxG0ns4bmw/viewform';
 const X=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-// 依範本順序：申請單位、申請人、活動名稱、日期、時間、地點、招生對象、人數、費用、報名方式、開放報名、活動內容、其他備註
-const vals=()=>[val('unit'),val('who'),val('name'),multi(s=>roc(s.d)),multi(s=>`${s.t1}-${s.t2}`),val('place'),val('who2'),multi(s=>ppl(s.n)),fee(),val('how'),roc(val('open')),val('body'),val('memo')];
-const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','開放報名時間','活動內容','其他備註'];
-const textOut=()=>{const v=vals();const L=['力康活動填寫表',''];LB.forEach((k,i)=>{
- if(i===11)L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
+const dates=()=>kind()==='長期'?`${roc(val('ls'))}～${roc(val('le'))}`:multi(s=>roc(s.d));
+const times=()=>kind()==='長期'?val('lt'):multi(s=>`${s.t1}-${s.t2}`);
+const counts=()=>kind()==='長期'?ppl(val('ln')):multi(s=>ppl(s.n));
+// 依範本順序：申請單位、申請人、活動名稱、日期、時間、地點、招生對象、人數、費用、報名方式、報名連結、洽詢方式、開放報名、活動內容、其他備註
+const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),val('who2'),counts(),fee(),val('how'),online()?val('link'):'',val('ask'),roc(val('open')),val('body'),val('memo')];
+const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','報名連結','洽詢方式','開放報名時間','活動內容','其他備註'];
+const textOut=()=>{const v=vals();const L=['力康活動資料填寫表','','活動類型：'+kind()];LB.forEach((k,i)=>{
+ if(k==='活動內容')L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
 const fname=ext=>'活動資料_'+(val('name')||'未命名').replace(/[\\/:*?"<>|]/g,'')+ext;
 const paras=(text,pPr,rPr)=>String(text).split('\n').map(l=>`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${X(l)}</w:t></w:r></w:p>`).join('');
 const fillTpl=xml=>{const v=vals();let i=0;
@@ -183,12 +252,19 @@ const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createOb
 const missing=()=>{
  const need=[['申請單位','unit'],['申請人','who'],['活動名稱','name'],['活動地點','place'],['招生對象','who2']];
  for(const [k,id] of need)if(!val(id))return [k,$(id)];
- const ss=sessions();for(let i=0;i<ss.length;i++){const s=ss[i],p=ss.length>1?`第 ${i+1} 梯的`:'';
+ if(kind()==='長期'){
+  for(const [k,id] of [['開始日期','ls'],['結束日期','le']])if(!val(id))return [k,$(id)];
+  if(val('le')<val('ls'))return ['結束日期要在開始日期之後',$('le')];
+  for(const [k,id] of [['活動時段','lt'],['報名人數','ln']])if(!val(id))return [k,$(id)];
+ }else{const ss=sessions();for(let i=0;i<ss.length;i++){const s=ss[i],p=ss.length>1?`第 ${i+1} 梯的`:'';
   if(!s.d)return [p+'活動日期',s.c.querySelector('.sd')];if(!s.t1)return [p+'開始時間',s.c.querySelector('.s1')];
-  if(!s.t2)return [p+'結束時間',s.c.querySelector('.s2')];if(!s.n)return [p+'報名人數',s.c.querySelector('.sn')]}
+  if(!s.t2)return [p+'結束時間',s.c.querySelector('.s2')];if(!s.n)return [p+'報名人數',s.c.querySelector('.sn')]}}
  if(!$('free').checked&&!$('paid').checked)return ['報名費用',$('free').closest('.seg')];
- if($('paid').checked&&!val('price'))return ['收費金額',$('price')];
- for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['活動內容','body']])if(!val(id))return [k,$(id)];
+ if($('paid').checked){const rs=feeRows(),used=rs.filter(x=>x.i||x.p||x.e);
+  if(!used.length)return ['收費金額',rs[0].r.querySelector('.fp')];
+  for(const x of used){if(!x.p)return ['原價',x.r.querySelector('.fp')];if(used.length>1&&!x.i)return ['收費項目',x.r.querySelector('.fi')]}
+  if($('early').checked){if(!used.some(x=>x.e))return ['早鳥價',used[0].r.querySelector('.fe')];if(!val('edate'))return ['早鳥優惠截止日',$('edate')]}}
+ for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['洽詢方式','ask'],['活動內容','body']])if(!val(id))return [k,$(id)];
  return null};
 let lastWord=null;
 $('send').addEventListener('click',async()=>{
@@ -208,9 +284,9 @@ $('sharetxt').addEventListener('click',async()=>{const t=textOut();
  try{await navigator.clipboard.writeText(t);$('sharehint').textContent='已複製，可以貼到備忘錄或 LINE。'}catch(e){$('sharehint').textContent='無法自動複製，請改下載文字檔。'}});
 $('back').addEventListener('click',e=>{e.preventDefault();$('done').classList.add('hide');$('fm').parentElement.classList.remove('hide');$('bar').classList.remove('hide')});
 upd();
-const MEMO=['力康活動填寫表','','申請單位：','申請人：','活動名稱：','活動日期：（有多個梯次，每梯寫一行）','活動時間：','活動地點：','招生對象：','報名人數：','報名費用：','報名方式：（線上／現場／電話／其他）','開放報名時間：','','活動內容：','','','其他備註：',''].join('\n');
+const MEMO=['力康活動資料填寫表','','申請單位：','申請人：','活動名稱：','活動類型：（單次／梯次／長期）','活動日期：（多個梯次每梯寫一行；長期活動寫開始～結束日期）','活動時間：','活動地點：','招生對象：','報名人數：','報名費用：（各館、項目不同請分行寫；有早鳥請寫原價、早鳥價和截止日）','報名方式：（線上／現場／電話／其他）','報名連結：（沒有可空白）','洽詢方式：','開放報名時間：','','活動內容：（活動流程、講師或帶領人）','','','其他備註：',''].join('\n');
 $('memobtn').addEventListener('click',async()=>{
- if(navigator.share){try{await navigator.share({title:'力康活動填寫表',text:MEMO});return}catch(e){if(e.name==='AbortError')return}}
+ if(navigator.share){try{await navigator.share({title:'力康活動資料填寫表',text:MEMO});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(MEMO);$('memohint').textContent='已複製範本，請打開備忘錄貼上。'}
  catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}});
 }

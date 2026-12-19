@@ -138,6 +138,8 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <option>線上報名（Google 表單）</option>
 <option>線上報名（BeClass 表單）</option>
 <option>臉書報名</option>
+<option>LINE 報名</option>
+<option>LINE＋臨櫃</option>
 <option>現場報名</option>
 <option>線上＋現場</option>
 <option>電話報名</option>
@@ -145,7 +147,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <option>線上＋現場＋電話</option>
 <option>其他（請寫在其他備註）</option>
 </select></div>
-<div class="f hide" id="linkwrap"><label for="link">報名連結（選填）</label><input id="link" type="url" inputmode="url" placeholder="還沒有可以空白，之後再補"></div>
+<div class="f hide" id="linkwrap"><label for="link">報名連結（選填）</label><input id="link" type="url" inputmode="url" placeholder="還沒有可以空白，之後再補"><div class="hint hide" id="linkhint"></div></div>
 <div class="f"><label for="open">開放報名時間</label><input id="open" type="date"></div>
 <div class="f"><span class="lb" id="asklb">洽詢方式（可以複選）</span><div class="chips" id="askbox" role="group" aria-labelledby="asklb"><label><input type="checkbox" name="askc" value="臨櫃"><span>臨櫃</span></label><label><input type="checkbox" name="askc" value="電話"><span>電話</span></label><label><input type="checkbox" name="askc" value="LINE"><span>LINE</span></label><label><input type="checkbox" name="askc" value="臉書"><span>臉書</span></label><label><input type="checkbox" name="askc" value="信箱"><span>信箱</span></label><label><input type="checkbox" name="askc" value="其它"><span>其它</span></label></div><input type="hidden" id="ask"><input id="askother" class="hide" style="margin-top:8px" placeholder="請寫出其它洽詢方式" aria-label="其它洽詢方式"></div>
 
@@ -242,7 +244,16 @@ const money=s=>/^\d[\d,]*$/.test(s)?s+' 元':s;
 const fee=()=>{if($('free').checked)return'免費';if(!$('paid').checked)return'';const E=$('early').checked;
  const L=feeRows().filter(x=>x.i||x.p||x.e).map(x=>{const p=E&&x.e?`原價 ${money(x.p)}，早鳥價 ${money(x.e)}`:money(x.p);return x.i?`${x.i}：${p}`:p});
  if(E&&val('edate'))L.push('早鳥優惠至 '+roc(val('edate')));return L.join('\n')};
-const online=()=>/線上|臉書/.test(val('how'));
+const online=()=>/線上|臉書|LINE/.test(val('how'));
+// 報名方式含 LINE：依申請單位自動帶入該館的 LINE 官方帳號連結（資料來源：力康美編記事表「力康各單位聯絡資訊」）
+// 連結空白或是自動帶入的連結時才會改寫，同事自己改過的不會被蓋掉
+const LINEID={'內湖診所':'@246hksej','內湖管中':'@aml7615f','汐止診所':'@194wahbx','汐止管中':'@fyf7727z','天母診所':'@922wtdpq','天母管中':'@830hxtff','萬隆診所':'@305lfqmh','萬隆管中':'@201repze'};
+const lineUrl=id=>'https://line.me/R/ti/p/'+id,LINEURLS=Object.values(LINEID).map(lineUrl);
+const autoLine=()=>{const l=$('link'),isAuto=!val('link')||LINEURLS.includes(val('link')),u=val('unit'),h=$('linkhint');
+ if(/LINE/.test(val('how'))){if(isAuto){l.value=LINEID[u]?lineUrl(LINEID[u]):''}
+  const a=LINEID[u]&&val('link')===lineUrl(LINEID[u]);h.textContent=a?`已自動帶入${u}的 LINE 官方帳號連結，需要的話可以修改。`:(!LINEID[u]&&u==='力康'?'力康請自己貼上要用的 LINE 連結。':'');h.classList.toggle('hide',!h.textContent)}
+ else{if(val('link')&&LINEURLS.includes(val('link')))l.value='';h.classList.add('hide')}};
+$('how').addEventListener('change',autoLine);$('unit').addEventListener('change',autoLine);
 const upd=()=>{const k=kind();$('kindhint').textContent=KH[k];$('sesswrap').classList.toggle('hide',k==='長期');$('longwrap').classList.toggle('hide',k!=='長期');$('addwrap').classList.toggle('hide',k!=='梯次');
  $('feewrap').classList.toggle('hide',!$('paid').checked);$('feewrap').classList.toggle('early',$('early').checked);$('earlywrap').classList.toggle('hide',!$('early').checked);
  $('linkwrap').classList.toggle('hide',!online())};
@@ -340,7 +351,7 @@ const askC=[...document.querySelectorAll('input[name=askc]')];
 const syncAsk=()=>{const o=askC.find(c=>c.value==='其它').checked;$('askother').classList.toggle('hide',!o);
  $('ask').value=askC.filter(c=>c.checked).map(c=>c.value==='其它'&&val('askother')?'其它：'+val('askother'):c.value).join('、');if($('ask').value)$('askbox').classList.remove('bad')};
 askC.forEach(c=>c.addEventListener('change',syncAsk));$('askother').addEventListener('input',syncAsk);
-restore();
+restore();autoLine();
 {const a=$('ask').value;askC.forEach(c=>{c.checked=a.toUpperCase().includes(c.value.toUpperCase())});syncAsk()}
 document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);document.addEventListener('click',e=>{if(e.target.closest('#addsess,#addfee,.del,.fx'))saveDraft()});
 const clearAll=()=>{if(!confirm('確定要清除所有已填的資料，全部重填嗎？清除後無法復原。'))return;try{localStorage.removeItem(DK)}catch(e){}location.reload()};

@@ -139,12 +139,14 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <option>線上報名（BeClass 表單）</option>
 <option>臉書報名</option>
 <option>LINE 報名</option>
-<option>LINE＋臨櫃</option>
 <option>現場報名</option>
-<option>線上＋現場</option>
 <option>電話報名</option>
-<option>線上＋電話</option>
-<option>線上＋現場＋電話</option>
+<option>線上／現場</option>
+<option>線上／電話</option>
+<option>線上／現場／電話</option>
+<option>LINE／臨櫃</option>
+<option>LINE／電話</option>
+<option>LINE／臨櫃／電話</option>
 <option>其他（請寫在其他備註）</option>
 </select></div>
 <div class="f hide" id="linkwrap"><label for="link">報名連結（選填）</label><input id="link" type="url" inputmode="url" placeholder="還沒有可以空白，之後再補"><div class="hint hide" id="linkhint"></div></div>
@@ -343,7 +345,7 @@ const restore=()=>{let D;try{D=JSON.parse(localStorage.getItem(DK)||'null')}catc
  if(D.fee)$(D.fee).checked=true;$('early').checked=D.early;
  while(feeBox.children.length<D.fr.length)addRow();
  D.fr.forEach((x,i)=>{const r=feeBox.children[i];r.querySelector('.fi').value=x.i;r.querySelector('.fp').value=x.p;r.querySelector('.fe').value=x.e;if(x.a)r.dataset.auto=1});
- for(const i of FIX)if(D.f[i]!=null)$(i).value=D.f[i];
+ if(D.f.how)D.f.how=D.f.how.replace(/＋/g,'／');for(const i of FIX)if(D.f[i]!=null)$(i).value=D.f[i];
  renum();renumFee();upd();
  if(FIX.some(i=>D.f[i])||D.ss.some(x=>x.d||x.t1||x.n)||D.fee)$('draftnote').classList.remove('hide')};
 // 洽詢方式：勾選的項目依照順序，用「、」合併存進隱藏欄位 ask

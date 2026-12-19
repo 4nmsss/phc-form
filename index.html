@@ -54,6 +54,8 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .hide,.sess .top.hide{display:none}
 .nw{white-space:nowrap;display:inline-block}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+#askbox{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#askbox label{justify-content:center;padding:0}
+@media (max-width:330px){#askbox{grid-template-columns:repeat(3,1fr)}}
 .chips label{margin:0;display:flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:var(--card);font-weight:400;cursor:pointer}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}
 .chips label:has(input:checked){background:var(--main);color:var(--on);border-color:var(--main)}
@@ -62,7 +64,7 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .sess{border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin:0 0 12px}
 .sess .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:15px}
 .sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
-.bad{border-color:#c0392b!important}
+.bad,.chips.bad label{border-color:#c0392b!important}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 header h1,header p{text-align:center;text-wrap:balance}
 header .tip{margin:16px auto 0;max-width:560px;width:fit-content;list-style:none;font-size:14px;background:rgba(255,255,255,.13);border-radius:12px;padding:10px 14px}
@@ -145,7 +147,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 </select></div>
 <div class="f hide" id="linkwrap"><label for="link">報名連結（選填）</label><input id="link" type="url" inputmode="url" placeholder="還沒有可以空白，之後再補"></div>
 <div class="f"><label for="open">開放報名時間</label><input id="open" type="date"></div>
-<div class="f"><label for="ask">洽詢方式</label><input id="ask" placeholder="例：電話/LINE/臨櫃"></div>
+<div class="f"><span class="lb" id="asklb">洽詢方式（可以複選）</span><div class="chips" id="askbox" role="group" aria-labelledby="asklb"><label><input type="checkbox" name="askc" value="臨櫃"><span>臨櫃</span></label><label><input type="checkbox" name="askc" value="電話"><span>電話</span></label><label><input type="checkbox" name="askc" value="LINE"><span>LINE</span></label><label><input type="checkbox" name="askc" value="臉書"><span>臉書</span></label><label><input type="checkbox" name="askc" value="信箱"><span>信箱</span></label><label><input type="checkbox" name="askc" value="其它"><span>其它</span></label></div><input type="hidden" id="ask"><input id="askother" class="hide" style="margin-top:8px" placeholder="請寫出其它洽詢方式" aria-label="其它洽詢方式"></div>
 
 <h2>活動內容</h2>
 <div class="f"><label for="body">活動說明</label><textarea id="body" style="min-height:260px" placeholder="請敘述這場活動中會有哪些內容…（例如活動流程、講師或帶領人）"></textarea>
@@ -197,7 +199,7 @@ hs.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append
 const buzz=()=>{try{if(navigator.vibrate)navigator.vibrate(12);else hs.click()}catch(e){}};
 // 只有真的點下去（手指放開、沒有滑動）才震動，輕觸或滑動頁面時不會震
 let lastTap=0;
-const TAP='button,.seg label,.chk,a.dl,a.btn,select,input[type=date],input[type=time]';
+const TAP='button,.seg label,.chips label,.chk,a.dl,a.btn,select,input[type=date],input[type=time]';
 document.addEventListener('click',e=>{if(!e.isTrusted||e.target===hs||hs.contains(e.target))return;const t=e.target.closest&&e.target.closest(TAP);if(!t)return;
  const now=Date.now();if(now-lastTap<80)return;lastTap=now;if(!t.matches('select,input'))buzz()});
 // 活動類型
@@ -290,7 +292,7 @@ const missing=()=>{
   if(!used.length)return ['收費金額',rs[0].r.querySelector('.fp')];
   for(const x of used){if(!x.p)return ['原價',x.r.querySelector('.fp')];if(used.length>1&&!x.i)return ['收費項目',x.r.querySelector('.fi')]}
   if($('early').checked){if(!used.some(x=>x.e))return ['早鳥價',used[0].r.querySelector('.fe')];if(!val('edate'))return ['早鳥優惠截止日',$('edate')]}}
- for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['洽詢方式','ask'],['活動內容','body']])if(!val(id))return [k,$(id)];
+ for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['洽詢方式','ask'],['活動內容','body']]){if(!val(id))return [k,id==='ask'?$('askbox'):$(id)];if(id==='ask'&&!$('askother').classList.contains('hide')&&!val('askother'))return ['其它洽詢方式',$('askother')]}
  return null};
 let lastWord=null;
 $('send').addEventListener('click',async()=>{
@@ -316,7 +318,7 @@ $('memobtn').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(MEMO);$('memohint').textContent='已複製範本，請打開備忘錄貼上。'}
  catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}});
 // 自動暫存：資料只存在這台裝置的瀏覽器裡，頁面跳掉重開會自動帶回
-const DK='phc-activity-draft',FIX=['unit','who','name','place','who2','ls','le','lt','ln','edate','how','link','open','ask','body','memo'];
+const DK='phc-activity-draft',FIX=['unit','who','name','place','who2','ls','le','lt','ln','edate','how','link','open','ask','askother','body','memo'];
 const snap=()=>({t:Date.now(),f:Object.fromEntries(FIX.map(i=>[i,$(i).value])),kind:kind(),fee:($('free').checked&&'free')||($('paid').checked&&'paid')||'',early:$('early').checked,
  ss:[...sessBox.children].map(c=>({d:c.querySelector('.sd').value,t1:c.querySelector('.s1').value,t2:c.querySelector('.s2').value,n:c.querySelector('.sn').value})),
  fr:[...feeBox.children].map(r=>({i:r.querySelector('.fi').value,p:r.querySelector('.fp').value,e:r.querySelector('.fe').value,a:!!r.dataset.auto}))});
@@ -332,7 +334,13 @@ const restore=()=>{let D;try{D=JSON.parse(localStorage.getItem(DK)||'null')}catc
  for(const i of FIX)if(D.f[i]!=null)$(i).value=D.f[i];
  renum();renumFee();upd();
  if(FIX.some(i=>D.f[i])||D.ss.some(x=>x.d||x.t1||x.n)||D.fee)$('draftnote').classList.remove('hide')};
+// 洽詢方式：勾選的項目依照順序，用「、」合併存進隱藏欄位 ask
+const askC=[...document.querySelectorAll('input[name=askc]')];
+const syncAsk=()=>{const o=askC.find(c=>c.value==='其它').checked;$('askother').classList.toggle('hide',!o);
+ $('ask').value=askC.filter(c=>c.checked).map(c=>c.value==='其它'&&val('askother')?'其它：'+val('askother'):c.value).join('、');if($('ask').value)$('askbox').classList.remove('bad')};
+askC.forEach(c=>c.addEventListener('change',syncAsk));$('askother').addEventListener('input',syncAsk);
 restore();
+{const a=$('ask').value;askC.forEach(c=>{c.checked=a.toUpperCase().includes(c.value.toUpperCase())});syncAsk()}
 document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);document.addEventListener('click',e=>{if(e.target.closest('#addsess,#addfee,.del,.fx'))saveDraft()});
 const clearAll=()=>{if(!confirm('確定要清除所有已填的資料，全部重填嗎？清除後無法復原。'))return;try{localStorage.removeItem(DK)}catch(e){}location.reload()};
 $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);

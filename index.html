@@ -64,7 +64,10 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
 .bad{border-color:#c0392b!important}
 .seg3{grid-template-columns:1fr 1fr 1fr}
-header p.tip{font-size:14px;margin-top:10px}
+header h1,header p{text-align:center;text-wrap:balance}
+header .tip{margin:16px auto 0;max-width:560px;list-style:none;font-size:14px;background:rgba(255,255,255,.13);border-radius:12px;padding:10px 14px}
+header .tip li{position:relative;padding-left:1.3em;margin-top:4px}header .tip li:first-child{margin-top:0}
+header .tip li::before{content:"⭑";position:absolute;left:0}
 .fh,.fr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 36px;gap:6px;align-items:center}
 .early .fh,.early .fr{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) 36px}
 .solo .fh,.solo .fr{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
@@ -86,8 +89,8 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <body>
 <header>
 <h1>力康活動資料填寫表</h1>
-<p>嗨，準備好在力康舉辦活動了嗎？<br>那我們來填寫完整的活動資訊。<br>填寫完畢即可產生一份完整的文件檔給你 <span class="nw">( ˶'ᵕ'˶)و.ᐟ.ᐟ</span></p>
-<p class="tip">⭑ 產生的文件檔可上傳至設計需求表單的<span class="nw">「照片及文字內容」。</span><br>⭑ 用手機的話，可以選<span class="nw">「下載文字檔」</span>或<span class="nw">「存到備忘錄／複製文字」。</span></p>
+<p>嗨，準備好在力康舉辦活動了嗎？<br>那我們來填寫完整的活動資訊~<br>填寫完畢即可產生一份完整的文件檔給你!!</p>
+<ul class="tip"><li>產生的文件檔可上傳至設計需求表單的「照片及文字內容」。</li><li>用手機的話，可以選「下載文字檔」或「儲存成圖片」。</li></ul>
 </header>
 <main>
 <form id="fm" autocomplete="off">

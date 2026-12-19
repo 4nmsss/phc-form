@@ -332,31 +332,40 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
-// 存成圖片：照 Word 範本的表格版面畫成一張圖
-const makeImg=()=>{const W=1080,P=40,TW=W-P*2,LC=160,VC=(TW-LC*2)/2,FS=28,LH=42,PD=16,c=document.createElement('canvas'),x=c.getContext('2d');
+// 存成圖片：分區卡片版面，方便存到相簿留底
+const makeImg=()=>{const W=1080,P=48,CP=36,LC=200,FS=30,LH=46,c=document.createElement('canvas'),x=c.getContext('2d');
+ const MAIN='#2f5d86',INK='#1b2733',MUTE='#6b7885',BG='#eef2f6',LINE='#e3e8ee';
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
- const wrap=(t,w,wt)=>{x.font=font(wt,FS);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
+ const wrap=(t,w,wt,sz)=>{x.font=font(wt,sz||FS);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
   // 英數字整組不拆開；標點符號不放在行首
   const tk=par.match(/[（(]?(?:[A-Za-z0-9.:\/\-]+|.)[，。、）)：]?/gu)||[];
-  for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0.trimStart()}else line+=w0}out.push(line)});return out};
- const v=vals(),g=k=>v[LB.indexOf(k)]||'';
- // 每列：[標籤, 值] 或 [標籤, 值, 標籤, 值]，和 Word 範本相同
- const R=[['申請單位',g('申請單位'),'申請人',g('申請人')],['活動名稱',g('活動名稱')],['活動日期',g('活動日期'),'活動時間',g('活動時間')],['活動地點',g('活動地點')],
-  ['招生對象',g('招生對象'),'報名人數',g('報名人數')],['報名費用',g('報名費用'),'報名方式',g('報名方式')],['報名連結',g('報名連結'),'洽詢方式',g('洽詢方式')],
-  ['開放報名時間',g('開放報名時間')],['活動內容',g('活動內容')],['其他備註',g('其他備註')]];
- const cells=R.map(r=>r.length===4?[[LC,r[0],700],[VC,r[1],400],[LC,r[2],700],[VC,r[3],400]]:[[LC,r[0],700],[TW-LC,r[1],400]]);
- const L=cells.map(cs=>cs.map(([w,t,wt])=>wrap(t,w-PD*2,wt)));
- const RH=L.map((ls,i)=>Math.max(...ls.map(l=>l.length))*LH+PD*2+(R[i][0]==='活動內容'?LH*2:0));
- const TOP=150,H=TOP+RH.reduce((a,b)=>a+b,0)+P;c.width=W;c.height=H;
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';
- x.fillStyle='#1b2733';x.font=font(700,44);x.fillText('力康活動資料填寫表',W/2,P);
- x.fillStyle='#6b7885';x.font=font(400,26);x.fillText('活動類型：'+kind(),W/2,P+62);
- let y=TOP;x.strokeStyle='#1b2733';x.lineWidth=2;
- cells.forEach((cs,i)=>{let cx=P;cs.forEach(([w,,wt],j)=>{
-   if(wt===700){x.fillStyle='#f2f2f2';x.fillRect(cx,y,w,RH[i])}
-   x.strokeRect(cx,y,w,RH[i]);x.font=font(wt,FS);x.fillStyle='#1b2733';
-   const ls=L[i][j],th=ls.length*LH,ty=wt===700?y+(RH[i]-th)/2:y+PD;
-   x.textAlign=wt===700?'center':'left';ls.forEach((l,k)=>x.fillText(l,wt===700?cx+w/2:cx+PD,ty+k*LH+6));cx+=w});y+=RH[i]});
+  for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0}else line+=w0}out.push(line)});return out};
+ const v=vals(),g=k=>v[LB.indexOf(k)]||'—';
+ const S=[['活動資訊',[['活動類型',kind()],['活動地點',g('活動地點')],['招生對象',g('招生對象')]]],
+  ['日期、時間與人數',[['活動日期',g('活動日期')],['活動時間',g('活動時間')],['報名人數',g('報名人數')]]],
+  ['報名',[['報名費用',g('報名費用')],['報名方式',g('報名方式')],['報名連結',g('報名連結')],['開放報名',g('開放報名時間')],['洽詢方式',g('洽詢方式')]]],
+  ['活動內容',[[null,g('活動內容')]]],['其他備註',[[null,g('其他備註')]]]];
+ const CW=W-P*2,VW=CW-CP*2-LC,FW=CW-CP*2;
+ const lay=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,k?VW:FW,400);return {k,ls,h:ls.length*LH+(k?32:12)}});
+  return {h,rs,H:CP+44+rs.reduce((a,r)=>a+r.h,0)+CP-14}});
+ const name=g('活動名稱'),nl=wrap(name,CW,700,52);
+ const HEAD=P+40+nl.length*66+56+P;
+ const H=HEAD+P/2+lay.reduce((a,s)=>a+s.H+24,0)+P/2;c.width=W;c.height=H;
+ x.fillStyle=BG;x.fillRect(0,0,W,H);x.textBaseline='top';
+ // 標題區
+ x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);
+ x.fillStyle='rgba(255,255,255,.75)';x.font=font(500,26);x.fillText('力康活動資料填寫表',P,P);
+ x.fillStyle='#fff';x.font=font(700,52);nl.forEach((l,i)=>x.fillText(l,P,P+40+i*66));
+ x.fillStyle='rgba(255,255,255,.85)';x.font=font(400,28);x.fillText(`${g('申請單位')}　｜　${g('申請人')}`,P,P+40+nl.length*66+14);
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+ let y=HEAD+P/2;
+ lay.forEach(sec=>{x.fillStyle='#fff';rr(P,y,CW,sec.H,20);x.fill();
+  x.fillStyle=MAIN;x.fillRect(P+CP,y+CP+4,6,26);x.font=font(700,28);x.fillText(sec.h,P+CP+18,y+CP);
+  let yy=y+CP+44+6;
+  sec.rs.forEach((r,i)=>{if(i>0){x.fillStyle=LINE;x.fillRect(P+CP,yy-16,CW-CP*2,2)}
+   if(r.k){x.fillStyle=MUTE;x.font=font(500,26);x.fillText(r.k,P+CP,yy+3)}
+   x.fillStyle=INK;x.font=font(400,FS);r.ls.forEach((l,j)=>x.fillText(l,P+CP+(r.k?LC:0),yy+j*LH));yy+=r.h});
+  y+=sec.H+24});
  return new Promise(res=>c.toBlob(res,'image/png'))};
 $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}

@@ -169,6 +169,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <p id="donetip">請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔／儲存成圖片」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
 <div id="dlbox">
 <div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔</button></div>
+<div class="f" id="w-pdf"><button type="button" class="dl" id="dlpdf" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 PDF 檔</button></div>
 <div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔</button></div>
 <div class="f" id="w-img"><button type="button" class="dl" id="dlimg" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">🖼 儲存成圖片</button>
 <div class="hint" id="imghint">用 iPhone 的話，按下後選「儲存影像」，圖片就會存到相簿。</div></div>
@@ -346,7 +347,7 @@ const clearAll=()=>{if(!confirm('確定要清除所有已填的資料，全部�
 $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);
 // 手機：把「下載文字檔」和「存成圖片」排在最上面
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
+if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word','w-pdf'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」或「儲存成圖片」，再到設計需求表單，把檔案和照片一起上傳到「照片及文字內容」。'}
 // 存成圖片：照 Word 範本的四欄表格排版，固定 A4 直式比例（1080×1527），每張大小都一樣
 // 「活動內容」那一格填滿剩下的高度；內容太多時只縮小那一格的字
@@ -386,6 +387,22 @@ const makeImg=()=>{const W=1080,H=1527,P=40,TW=W-P*2,LC=150,VC=(TW-LC*2)/2,PD=16
 $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  save(b,fname('.png'));$('imghint').textContent='已下載圖片。iPhone 請在下載項目中打開圖片，再按「分享」→「儲存影像」。'});
+// PDF：把 A4 表格圖片轉成 JPEG，放進一頁 A4 的 PDF（外觀和圖片相同）
+const makePdf=async()=>{const bm=await createImageBitmap(await makeImg()),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);
+ const jb=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer());
+ const PW=595.28,PH=841.89,s=Math.min(PW/c.width,PH/c.height),w=(c.width*s).toFixed(2),h=(c.height*s).toFixed(2),ox=((PW-w)/2).toFixed(2),oy=((PH-h)/2).toFixed(2);
+ const cs=`q ${w} 0 0 ${h} ${ox} ${oy} cm /Im0 Do Q`,E=new TextEncoder(),parts=[],off=[];let n=0;
+ const add=b=>{if(typeof b==='string')b=E.encode(b);parts.push(b);n+=b.length};
+ add('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+ const obj=(i,body,stream)=>{off[i]=n;add(`${i} 0 obj\n${body}\n`);if(stream){add('stream\n');add(stream);add('\nendstream\n')}add('endobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+ obj(4,`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>`,jb);
+ obj(5,`<< /Length ${cs.length} >>`,cs);
+ const xr=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})};
+$('dlpdf').addEventListener('click',async()=>{save(await makePdf(),fname('.pdf'))});
 // 按「前往設計需求表單」代表已經填完，清掉暫存，下次打開就是空白的
 $('goform').addEventListener('click',()=>{try{localStorage.removeItem(DK)}catch(e){}});
 }

@@ -54,7 +54,7 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .hide,.sess .top.hide{display:none}
 .nw{white-space:nowrap;display:inline-block}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-#askbox{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#askbox label{justify-content:center;padding:0}
+#askbox{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#askbox label{justify-content:center;padding:0;border-radius:10px;min-height:46px}
 @media (max-width:330px){#askbox{grid-template-columns:repeat(3,1fr)}}
 .chips label{margin:0;display:flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:var(--card);font-weight:400;cursor:pointer}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}
@@ -166,7 +166,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 
 <div id="done" class="hide" style="max-width:560px;margin:0 auto;padding:32px 20px 60px">
 <h2 style="font-size:24px;color:var(--ink);margin-top:0">資料已整理好</h2>
-<p id="donetip">請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
+<p id="donetip">請選一種方式下載：<br>用電腦的人，請按「下載 Word 檔」。<br>用手機的人，請按「下載文字檔／儲存成圖片」。<br>下載後，請到設計需求表單，把檔案和照片上傳到「照片及文字內容」。</p>
 <div id="dlbox">
 <div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔</button></div>
 <div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔</button></div>

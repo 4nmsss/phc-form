@@ -240,9 +240,9 @@ const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),
 const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','報名連結','洽詢方式','開放報名時間','活動內容','其他備註'];
 const textOut=()=>{const v=vals();const L=['力康活動資料填寫表','','活動類型：'+kind()];LB.forEach((k,i)=>{
  if(k==='活動內容')L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
-// 檔名：年份_申請單位_活動名稱（年份取活動日期，沒填就用今年）
+// 檔名：活動名稱_年份_申請單位（年份取活動日期，沒填就用今年）
 const yr=()=>{const d=kind()==='長期'?val('ls'):(sessions()[0]||{}).d;return (d||'').slice(0,4)||String(new Date().getFullYear())};
-const fname=ext=>[yr(),val('unit')||'未選單位',val('name')||'未命名活動'].join('_').replace(/[\\/:*?"<>|]/g,'')+ext;
+const fname=ext=>[val('name')||'未命名活動',yr(),val('unit')||'未選單位'].join('_').replace(/[\\/:*?"<>|]/g,'')+ext;
 const paras=(text,pPr,rPr)=>String(text).split('\n').map(l=>`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${X(l)}</w:t></w:r></w:p>`).join('');
 const fillTpl=xml=>{const v=vals();let i=0;
  return xml.replace(/<w:sdt>([\s\S]*?)<\/w:sdt>/g,(all,inner)=>{

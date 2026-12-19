@@ -64,6 +64,8 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .sess{border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin:0 0 12px}
 .sess .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:15px}
 .sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
+/* 必填欄位：欄名後面加紅色 *（和 Google 表單一樣）；報名連結、其他備註是選填 */
+#fm .f>label:not(.chk):not([for=link]):not([for=memo])::after,#fm .f>.lb::after{content:" *";color:#d93025}
 .bad,.chips.bad label{border-color:#c0392b!important}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 header h1,header p{text-align:center;text-wrap:balance}

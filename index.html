@@ -168,8 +168,8 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <div id="dlbox">
 <div class="f" id="w-word"><button type="button" class="dl" id="dlword" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載 Word 檔（電腦用）</button></div>
 <div class="f" id="w-txt"><button type="button" class="dl" id="dltxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">⬇ 下載文字檔（手機用）</button></div>
-<div class="f" id="w-img"><button type="button" class="dl" id="dlimg" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">🖼 存成圖片到相簿</button>
-<div class="hint" id="imghint">圖片方便自己留底或傳給主管確認。上傳到表單時，請用文字檔或 Word 檔，設計時才能直接複製文字。</div></div>
+<div class="f" id="w-img"><button type="button" class="dl" id="dlimg" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">🖼 儲存成圖片</button>
+<div class="hint" id="imghint">用 iPhone 的話，按下後選「儲存影像」，圖片就會存到相簿。</div></div>
 <div class="f" id="w-share"><button type="button" class="dl" id="sharetxt" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 存到備忘錄／複製文字</button>
 <div class="hint" id="sharehint"></div></div>
 </div>
@@ -339,7 +339,7 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 // 手機：把「下載文字檔」和「存成圖片」排在最上面
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
- $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
+ $('donetip').innerHTML='請按「下載文字檔」或「儲存成圖片」，再到設計需求表單，把檔案和照片一起上傳到「照片及文字內容」。'}
 // 存成圖片：照 Word 範本的四欄表格排版，固定 A4 直式比例（1080×1527），每張大小都一樣
 // 「活動內容」那一格填滿剩下的高度；內容太多時只縮小那一格的字
 const makeImg=()=>{const W=1080,H=1527,P=40,TW=W-P*2,LC=150,VC=(TW-LC*2)/2,PD=16,TOP=150,c=document.createElement('canvas'),x=c.getContext('2d');

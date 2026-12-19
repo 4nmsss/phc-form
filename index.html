@@ -64,8 +64,8 @@ button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-r
 .sess{border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin:0 0 12px}
 .sess .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:15px}
 .sess .del{background:none;color:#c0392b;min-height:32px;font-weight:400;font-size:14px;padding:0 4px}
-/* 必填欄位：欄名後面加紅色 *（和 Google 表單一樣）；報名連結、其他備註是選填 */
-#fm .f>label:not(.chk):not([for=link]):not([for=memo])::after,#fm .f>.lb::after{content:" *";color:#d93025}
+/* 必填欄位：欄名後面加紅色 *（和 Google 表單一樣）；報名連結、報名人數、其他備註是選填 */
+#fm .f>label:not(.chk):not(.opt):not([for=link]):not([for=memo]):not([for=ln])::after,#fm .f>.lb::after{content:" *";color:#d93025}
 .bad,.chips.bad label{border-color:#c0392b!important}
 .seg3{grid-template-columns:1fr 1fr 1fr}
 header h1,header p{text-align:center;text-wrap:balance}
@@ -119,7 +119,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <div id="longwrap" class="hide">
 <div class="row"><div class="f"><label for="ls">開始日期</label><input type="date" id="ls"></div><div class="f"><label for="le">結束日期</label><input type="date" id="le"></div></div>
 <div class="f"><label for="lt">活動時段</label><input id="lt" placeholder="例：週一到週五 9:00-21:00"></div>
-<div class="f"><label for="ln">報名人數</label><input id="ln"></div>
+<div class="f"><label for="ln">報名人數（選填）</label><input id="ln"></div>
 </div>
 
 <h2>報名</h2>
@@ -219,7 +219,7 @@ const addSess=()=>{const d=document.createElement('div');d.className='sess';
  d.innerHTML='<div class="top"><span class="ttl"></span><button type="button" class="del">刪除這個梯次</button></div>'+
  '<div class="f"><label>活動日期</label><input type="date" class="sd"></div>'+
  '<div class="row"><div class="f"><label>開始時間</label><input type="time" class="s1"></div><div class="f"><label>結束時間</label><input type="time" class="s2"></div></div>'+
- '<div class="f"><label>報名人數</label><input class="sn"></div>';
+ '<div class="f"><label class="opt">報名人數（選填）</label><input class="sn"></div>';
  d.querySelector('.del').addEventListener('click',()=>{d.remove();renum();syncFee()});sessBox.appendChild(d);renum();return d};
 addSess();
 $('addsess').addEventListener('click',()=>{const d=addSess();syncFee();d.querySelector('.sd').focus()});
@@ -268,7 +268,8 @@ const FORM='https://docs.google.com/forms/d/e/1FAIpQLSftd22JjGbN53QT5hfqCifu8hE1
 const X=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const dates=()=>kind()==='長期'?`${roc(val('ls'))}～${roc(val('le'))}`:multi(s=>roc(s.d));
 const times=()=>kind()==='長期'?val('lt'):multi(s=>`${s.t1}-${s.t2}`);
-const counts=()=>kind()==='長期'?ppl(val('ln')):multi(s=>ppl(s.n));
+// 報名人數是選填：沒填寫「無」；梯次全部沒填只寫一個「無」
+const counts=()=>kind()==='長期'?(ppl(val('ln'))||'無'):sessions().every(s=>!s.n)?'無':multi(s=>ppl(s.n)||'無');
 // 依範本順序：申請單位、申請人、活動名稱、日期、時間、地點、招生對象、人數、費用、報名方式、報名連結、洽詢方式、開放報名、活動內容、其他備註
 const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),val('who2'),counts(),fee(),val('how'),(online()&&val('link'))||'無',val('ask'),roc(val('open')),val('body'),val('memo')||'無'];
 const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','報名連結','洽詢方式','開放報名時間','活動內容','其他備註'];
@@ -299,10 +300,10 @@ const missing=()=>{
  if(kind()==='長期'){
   for(const [k,id] of [['開始日期','ls'],['結束日期','le']])if(!val(id))return [k,$(id)];
   if(val('le')<val('ls'))return ['結束日期要在開始日期之後',$('le')];
-  for(const [k,id] of [['活動時段','lt'],['報名人數','ln']])if(!val(id))return [k,$(id)];
+  if(!val('lt'))return ['活動時段',$('lt')];
  }else{const ss=sessions();for(let i=0;i<ss.length;i++){const s=ss[i],p=ss.length>1?`第 ${i+1} 梯的`:'';
   if(!s.d)return [p+'活動日期',s.c.querySelector('.sd')];if(!s.t1)return [p+'開始時間',s.c.querySelector('.s1')];
-  if(!s.t2)return [p+'結束時間',s.c.querySelector('.s2')];if(!s.n)return [p+'報名人數',s.c.querySelector('.sn')]}}
+  if(!s.t2)return [p+'結束時間',s.c.querySelector('.s2')];}}
  if(!$('free').checked&&!$('paid').checked)return ['報名費用',$('free').closest('.seg')];
  if($('paid').checked){const rs=feeRows(),used=rs.filter(x=>x.i||x.p||x.e);
   if(!used.length)return ['收費金額',rs[0].r.querySelector('.fp')];

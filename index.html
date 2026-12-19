@@ -240,8 +240,8 @@ const vals=()=>[val('unit'),val('who'),val('name'),dates(),times(),val('place'),
 const LB=['申請單位','申請人','活動名稱','活動日期','活動時間','活動地點','招生對象','報名人數','報名費用','報名方式','報名連結','洽詢方式','開放報名時間','活動內容','其他備註'];
 const textOut=()=>{const v=vals();const L=['力康活動資料填寫表','','活動類型：'+kind()];LB.forEach((k,i)=>{
  if(k==='活動內容')L.push('','活動內容：',v[i],'');else if(v[i].includes('\n'))L.push(k+'：',v[i]);else L.push(k+'：'+v[i])});return L.join('\n')};
-// 檔名：活動名稱_日期_申請單位（日期取第一場活動日期；長期活動寫開始-結束日；沒填就用今天）
-const yr=()=>{const k=kind()==='長期',d=k?val('ls'):(sessions()[0]||{}).d,e=k?val('le'):'';if(d)return d.replace(/-/g,'')+(e&&e!==d?'-'+e.replace(/-/g,''):'');const t=new Date();return t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')};
+// 檔名：活動名稱_日期_申請單位（日期取第一場活動日期；長期活動寫開始-結束日，同一年時結束日只寫月日；沒填就用今天）
+const yr=()=>{const k=kind()==='長期',d=k?val('ls'):(sessions()[0]||{}).d,e=k?val('le'):'';if(d){const D=d.replace(/-/g,''),E=e.replace(/-/g,'');return D+(E&&E!==D?'-'+(E.slice(0,4)===D.slice(0,4)?E.slice(4):E):'')}const t=new Date();return t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')};
 const fname=ext=>[val('name')||'未命名活動',yr(),val('unit')||'未選單位'].join('_').replace(/[\\/:*?"<>|]/g,'')+ext;
 const paras=(text,pPr,rPr)=>String(text).split('\n').map(l=>`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${X(l)}</w:t></w:r></w:p>`).join('');
 const fillTpl=xml=>{const v=vals();let i=0;

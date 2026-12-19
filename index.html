@@ -350,7 +350,8 @@ const makeImg=()=>{const W=1080,P=36,G=16,HEAD=130,c=document.createElement('can
   const cards=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,CW-cp*2-(k?lc:0),fs);return {k,ls,h:ls.length*lh+rg}});
    return {h,rs,H:cp+hd+Math.round(fs*0.45)+rs.reduce((a,r)=>a+r.h,0)-rg+cp}});
   return {fs,lh,cp,lc,hd,rg,cards,H:HEAD+P+cards.reduce((a,c)=>a+c.H,0)+G*(cards.length-1)+P}};
- const pl=plan(38),H=pl.H;c.width=W;c.height=H;const {fs,lh,cp,lc,hd,rg}=pl;
+ // iPhone 的圖片高度上限約 15000 像素；內容非常長時才把字縮小，避免存不出來
+ let pl=plan(38);for(let fs=36;pl.H>14000&&fs>=18;fs-=2)pl=plan(fs);const H=pl.H;c.width=W;c.height=H;const {fs,lh,cp,lc,hd,rg}=pl;
  // 還有剩下的空間就平均分給卡片之間，讓版面上下撐滿
  const gap=G+8;
  x.fillStyle=BG;x.fillRect(0,0,W,H);

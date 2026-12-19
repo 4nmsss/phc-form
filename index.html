@@ -74,6 +74,7 @@ header p.tip{font-size:14px;margin-top:10px}
 .chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--main)}
 button,.btn,.dl,.seg label,.chips label{transition:transform .08s ease,filter .08s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{transform:scale(.96);filter:brightness(.88)}
+.clr{background:none;color:#c0392b;font-weight:400;font-size:15px;min-height:40px;padding:0;text-decoration:underline}
 .go{background:var(--main);color:var(--on);width:100%;margin:16px 0}
 </style>
 </head>
@@ -85,6 +86,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 </header>
 <main>
 <form id="fm" autocomplete="off">
+<div class="note hide" id="draftnote" style="margin:4px 0 8px;color:var(--ink)">已經幫你帶回上次填到一半的資料，可以接著填寫。<br><button type="button" id="clear1" class="clr">清除，全部重填</button></div>
 <h2>基本資料</h2>
 <div class="f"><label for="unit">申請單位</label><select id="unit"></select></div>
 <div class="f"><label for="who">申請人</label><input id="who" placeholder="王小明"></div>
@@ -147,6 +149,8 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <div class="f"><a class="dl" href="activity-template.docx" download="力康活動資料填寫表（範本）.docx">⬇ 下載活動資料填寫表 Word 空白範本</a></div>
 <div class="f"><button type="button" class="dl" id="memobtn" style="width:100%;cursor:pointer;justify-content:flex-start;font:inherit;font-size:15px">📝 把空白活動範本存到手機備忘錄</button>
 <div class="hint" id="memohint">按下後選「備忘錄」（Android 可選 Keep 或其他記事 App），就會新增一則範本。</div></div>
+<div class="f" style="margin-top:26px"><button type="button" id="clear2" class="clr">清除所有資料，全部重填</button>
+<div class="hint">填寫中的資料會自動暫存在這支手機或這台電腦上。頁面不小心關掉，重新打開就會自動帶回。</div></div>
 </form>
 </main>
 
@@ -299,6 +303,27 @@ $('memobtn').addEventListener('click',async()=>{
  if(navigator.share){try{await navigator.share({title:'力康活動資料填寫表',text:MEMO});return}catch(e){if(e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(MEMO);$('memohint').textContent='已複製範本，請打開備忘錄貼上。'}
  catch(e){$('memohint').textContent='這台裝置無法自動複製，請改下載 Word 範本。'}});
+// 自動暫存：資料只存在這台裝置的瀏覽器裡，頁面跳掉重開會自動帶回
+const DK='phc-activity-draft',FIX=['unit','who','name','place','who2','ls','le','lt','ln','edate','how','link','open','ask','body','memo'];
+const snap=()=>({t:Date.now(),f:Object.fromEntries(FIX.map(i=>[i,$(i).value])),kind:kind(),fee:($('free').checked&&'free')||($('paid').checked&&'paid')||'',early:$('early').checked,
+ ss:[...sessBox.children].map(c=>({d:c.querySelector('.sd').value,t1:c.querySelector('.s1').value,t2:c.querySelector('.s2').value,n:c.querySelector('.sn').value})),
+ fr:[...feeBox.children].map(r=>({i:r.querySelector('.fi').value,p:r.querySelector('.fp').value,e:r.querySelector('.fe').value,a:!!r.dataset.auto}))});
+let dt=null;const saveDraft=()=>{clearTimeout(dt);dt=setTimeout(()=>{try{localStorage.setItem(DK,JSON.stringify(snap()))}catch(e){}},300)};
+const restore=()=>{let D;try{D=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}
+ if(!D||Date.now()-D.t>60*864e5)return;
+ const k=document.querySelector(`input[name=kind][value="${D.kind}"]`);if(k)k.checked=true;
+ while(sessBox.children.length<D.ss.length)addSess();
+ D.ss.forEach((x,i)=>{const c=sessBox.children[i];c.querySelector('.sd').value=x.d;c.querySelector('.s1').value=x.t1;c.querySelector('.s2').value=x.t2;c.querySelector('.sn').value=x.n});
+ if(D.fee)$(D.fee).checked=true;$('early').checked=D.early;
+ while(feeBox.children.length<D.fr.length)addRow();
+ D.fr.forEach((x,i)=>{const r=feeBox.children[i];r.querySelector('.fi').value=x.i;r.querySelector('.fp').value=x.p;r.querySelector('.fe').value=x.e;if(x.a)r.dataset.auto=1});
+ for(const i of FIX)if(D.f[i]!=null)$(i).value=D.f[i];
+ renum();renumFee();upd();
+ if(FIX.some(i=>D.f[i])||D.ss.some(x=>x.d||x.t1||x.n)||D.fee)$('draftnote').classList.remove('hide')};
+restore();
+document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);document.addEventListener('click',e=>{if(e.target.closest('#addsess,#addfee,.del,.fx'))saveDraft()});
+const clearAll=()=>{if(!confirm('確定要清除所有已填的資料，全部重填嗎？清除後無法復原。'))return;try{localStorage.removeItem(DK)}catch(e){}location.reload()};
+$('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('click',clearAll);
 }
 </script>
 </body>

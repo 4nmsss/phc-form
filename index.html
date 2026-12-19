@@ -332,40 +332,41 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
-// 存成圖片：分區卡片版面，方便存到相簿留底
-const makeImg=()=>{const W=1080,P=48,CP=40,LC=230,FS=38,LH=56,c=document.createElement('canvas'),x=c.getContext('2d');
+// 存成圖片：固定直式 3:4（1080×1440），左右兩欄卡片，字級自動縮放到放得下
+const makeImg=()=>{const W=1080,H0=1440,P=36,G=20,HEAD=130,c=document.createElement('canvas'),x=c.getContext('2d');
  const MAIN='#2f5d86',INK='#1b2733',MUTE='#6b7885',BG='#eef2f6',LINE='#e3e8ee';
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
- const wrap=(t,w,wt,sz)=>{x.font=font(wt,sz||FS);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
+ const wrap=(t,w,sz)=>{x.font=font(400,sz);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
   // 英數字整組不拆開；標點符號不放在行首
-  const tk=par.match(/[（(]?(?:[A-Za-z0-9.:\/\-]+|.)[，。、）)：]?/gu)||[];
+  const tk=par.match(/[（(]?(?:[A-Za-z0-9.:\/\-]+(?:（.）)?|.)[，。、）)：]?/gu)||[];
   for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0}else line+=w0}out.push(line)});return out};
  const v=vals(),g=k=>v[LB.indexOf(k)]||'—';
- const S=[['活動資訊',[['活動類型',kind()],['活動地點',g('活動地點')],['招生對象',g('招生對象')]]],
-  ['日期、時間與人數',[['活動日期',g('活動日期')],['活動時間',g('活動時間')],['報名人數',g('報名人數')]]],
-  ['報名',[['報名費用',g('報名費用')],['報名方式',g('報名方式')],['報名連結',g('報名連結')],['開放報名',g('開放報名時間')],['洽詢方式',g('洽詢方式')]]],
-  ['活動內容',[[null,g('活動內容')]]],['其他備註',[[null,g('其他備註')]]]];
- const CW=W-P*2,VW=CW-CP*2-LC,FW=CW-CP*2;
- const lay=S.map(([h,rows])=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,k?VW:FW,400);return {k,ls,h:ls.length*LH+(k?36:14)}});
-  return {h,rs,H:CP+56+rs.reduce((a,r)=>a+r.h,0)+CP-14}});
- const name=g('活動名稱'),nl=wrap(name,CW,700,64);
- const HEAD=P+46+nl.length*80+64+P;
- const H=HEAD+P/2+lay.reduce((a,s)=>a+s.H+24,0)+P/2;c.width=W;c.height=H;
+ const C={basic:['基本資料',[['申請單位',g('申請單位')],['申請人',g('申請人')],['活動名稱',g('活動名稱')],['活動類型',kind()],['活動地點',g('活動地點')],['招生對象',g('招生對象')]]],
+  date:['日期、時間與人數',[['活動日期',g('活動日期')],['活動時間',g('活動時間')],['報名人數',g('報名人數')]]],
+  sign:['報名',[['報名費用',g('報名費用')],['報名方式',g('報名方式')],['報名連結',g('報名連結')],['開放報名',g('開放報名時間')],['洽詢方式',g('洽詢方式')]]],
+  memo:['其他備註',[[null,g('其他備註')]]],body:['活動內容',[[null,g('活動內容')]]]};
+ const CW=(W-P*2-G)/2,FW=W-P*2;
+ const plan=fs=>{const lh=Math.round(fs*1.45),cp=Math.round(fs*0.9),lc=Math.round(fs*4.6),hd=Math.round(fs*1.15);
+  const card=([h,rows],w)=>{const rs=rows.map(([k,t])=>{const ls=wrap(t,w-cp*2-(k?lc:0),fs);return {k,ls,h:ls.length*lh+(k?Math.round(fs*0.7):0)}});
+   return {h,rs,w,H:cp+hd+Math.round(fs*0.5)+rs.reduce((a,r)=>a+r.h,0)+cp}};
+  const L=[card(C.basic,CW),card(C.date,CW)],R=[card(C.sign,CW),card(C.memo,CW)],B=card(C.body,FW);
+  const colH=k=>k.reduce((a,c)=>a+c.H,0)+G*(k.length-1);
+  return {fs,lh,cp,lc,hd,L,R,B,H:HEAD+P+Math.max(colH(L),colH(R))+G+B.H+P}};
+ let pl;for(let fs=34;fs>=22;fs--){pl=plan(fs);if(pl.H<=H0)break}
+ const H=Math.max(H0,pl.H);c.width=W;c.height=H;const {fs,lh,cp,lc,hd}=pl;
+ // 活動內容卡片往下延伸，填滿 3:4 的空間
+ const colH=k=>k.reduce((a,c)=>a+c.H,0)+G*(k.length-1),top=HEAD+P,mid=top+Math.max(colH(pl.L),colH(pl.R))+G;pl.B.H=H-P-mid;
  x.fillStyle=BG;x.fillRect(0,0,W,H);x.textBaseline='top';
- // 標題區
- x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);
- x.fillStyle='rgba(255,255,255,.75)';x.font=font(500,30);x.fillText('力康活動資料填寫表',P,P);
- x.fillStyle='#fff';x.font=font(700,64);nl.forEach((l,i)=>x.fillText(l,P,P+46+i*80));
- x.fillStyle='rgba(255,255,255,.85)';x.font=font(400,34);x.fillText(`${g('申請單位')}　｜　${g('申請人')}`,P,P+46+nl.length*80+14);
+ x.fillStyle=MAIN;x.fillRect(0,0,W,HEAD);x.fillStyle='#fff';x.font=font(700,48);x.textBaseline='middle';x.fillText('力康活動資料填寫表',P+4,HEAD/2);x.textBaseline='top';
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
- let y=HEAD+P/2;
- lay.forEach(sec=>{x.fillStyle='#fff';rr(P,y,CW,sec.H,20);x.fill();
-  x.fillStyle=MAIN;x.fillRect(P+CP,y+CP+5,7,32);x.font=font(700,36);x.fillText(sec.h,P+CP+18,y+CP);
-  let yy=y+CP+56+8;
-  sec.rs.forEach((r,i)=>{if(i>0){x.fillStyle=LINE;x.fillRect(P+CP,yy-19,CW-CP*2,2)}
-   if(r.k){x.fillStyle=MUTE;x.font=font(500,32);x.fillText(r.k,P+CP,yy+4)}
-   x.fillStyle=INK;x.font=font(400,FS);r.ls.forEach((l,j)=>x.fillText(l,P+CP+(r.k?LC:0),yy+j*LH));yy+=r.h});
-  y+=sec.H+24});
+ const draw=(cd,X,Y)=>{x.fillStyle='#fff';rr(X,Y,cd.w,cd.H,18);x.fill();
+  x.fillStyle=MAIN;x.fillRect(X+cp,Y+cp+Math.round(hd*0.12),6,Math.round(hd*0.8));x.font=font(700,hd);x.fillText(cd.h,X+cp+16,Y+cp);
+  let yy=Y+cp+hd+Math.round(fs*0.5);
+  cd.rs.forEach((r,i)=>{if(i>0){x.fillStyle=LINE;x.fillRect(X+cp,yy-Math.round(fs*0.4),cd.w-cp*2,2)}
+   if(r.k){x.fillStyle=MUTE;x.font=font(500,Math.round(fs*0.85));x.fillText(r.k,X+cp,yy+Math.round(fs*0.1))}
+   x.fillStyle=INK;x.font=font(400,fs);r.ls.forEach((l,j)=>x.fillText(l,X+cp+(r.k?lc:0),yy+j*lh));yy+=r.h});
+  return Y+cd.H+G};
+ let yl=top;pl.L.forEach(cd=>yl=draw(cd,P,yl));let yr=top;pl.R.forEach(cd=>yr=draw(cd,P+CW+G,yr));draw(pl.B,P,mid);
  return new Promise(res=>c.toBlob(res,'image/png'))};
 $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}

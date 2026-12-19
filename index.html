@@ -117,7 +117,7 @@ button:active,.btn:active,.dl:active,.seg label:active,.chips label:active{trans
 <div id="longwrap" class="hide">
 <div class="row"><div class="f"><label for="ls">開始日期</label><input type="date" id="ls"></div><div class="f"><label for="le">結束日期</label><input type="date" id="le"></div></div>
 <div class="f"><label for="lt">活動時段</label><input id="lt" placeholder="例：週一到週五 9:00-21:00"></div>
-<div class="f"><label for="ln">報名人數</label><input id="ln" placeholder="例：不限、每班 10 人"></div>
+<div class="f"><label for="ln">報名人數</label><input id="ln"></div>
 </div>
 
 <h2>報名</h2>
@@ -213,7 +213,7 @@ const addSess=()=>{const d=document.createElement('div');d.className='sess';
  d.innerHTML='<div class="top"><span class="ttl"></span><button type="button" class="del">刪除這個梯次</button></div>'+
  '<div class="f"><label>活動日期</label><input type="date" class="sd"></div>'+
  '<div class="row"><div class="f"><label>開始時間</label><input type="time" class="s1"></div><div class="f"><label>結束時間</label><input type="time" class="s2"></div></div>'+
- '<div class="f"><label>報名人數</label><input class="sn" placeholder="14人"></div>';
+ '<div class="f"><label>報名人數</label><input class="sn"></div>';
  d.querySelector('.del').addEventListener('click',()=>{d.remove();renum();syncFee()});sessBox.appendChild(d);renum();return d};
 addSess();
 $('addsess').addEventListener('click',()=>{const d=addSess();syncFee();d.querySelector('.sd').focus()});

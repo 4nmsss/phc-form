@@ -332,20 +332,31 @@ $('clear1').addEventListener('click',clearAll);$('clear2').addEventListener('cli
 const MOB=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 if(MOB){const bx=$('dlbox');['w-txt','w-img','w-share','w-word'].forEach(i=>bx.appendChild($(i)));
  $('donetip').innerHTML='請按「下載文字檔」，再到設計需求表單，把文字檔和照片上傳到「照片及文字內容」。<br>想自己留底，可以按「存成圖片到相簿」。'}
-// 存成圖片：把填寫內容畫成一張表格
-const makeImg=()=>{const W=1080,P=56,LW=230,FS=34,LH=52,c=document.createElement('canvas'),x=c.getContext('2d');
+// 存成圖片：照 Word 範本的表格版面畫成一張圖
+const makeImg=()=>{const W=1080,P=40,TW=W-P*2,LC=160,VC=(TW-LC*2)/2,FS=28,LH=42,PD=16,c=document.createElement('canvas'),x=c.getContext('2d');
  const font=(w,sz)=>`${w} ${sz}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
- const wrap=(t,w,sz)=>{x.font=font(400,sz);const out=[];String(t||'').split('\n').forEach(par=>{let line='';for(const ch of par){if(x.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}out.push(line)});return out};
- const v=vals(),rows=[['活動類型',kind()],...LB.map((k,i)=>[k,v[i]])];
- const VW=W-P*2-LW-32;x.font=font(400,FS);const lines=rows.map(([k,t])=>wrap(t||'—',VW,FS));
- const H=P+120+lines.reduce((a,l)=>a+Math.max(1,l.length)*LH+28,0)+P;c.width=W;c.height=H;
- x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.fillStyle='#2f5d86';x.fillRect(0,0,W,P+96);
- x.fillStyle='#ffffff';x.font=font(700,46);x.textBaseline='middle';x.fillText('力康活動資料填寫表',P,(P+96)/2);
- let y=P+120;x.textBaseline='top';
- rows.forEach(([k],i)=>{const h=Math.max(1,lines[i].length)*LH+28;
-  if(i%2===0){x.fillStyle='#f4f7fa';x.fillRect(P-16,y-14,W-P*2+32,h)}
-  x.fillStyle='#2f5d86';x.font=font(700,FS);x.fillText(k,P,y);
-  x.fillStyle='#1b2733';x.font=font(400,FS);lines[i].forEach((l,j)=>x.fillText(l,P+LW+32,y+j*LH));y+=h});
+ const wrap=(t,w,wt)=>{x.font=font(wt,FS);const out=[];String(t??'').split('\n').forEach(par=>{let line='';
+  // 英數字整組不拆開；標點符號不放在行首
+  const tk=par.match(/[（(]?(?:[A-Za-z0-9.:\/\-]+|.)[，。、）)：]?/gu)||[];
+  for(const w0 of tk){if(x.measureText(line+w0).width>w&&line){out.push(line);line=w0.trimStart()}else line+=w0}out.push(line)});return out};
+ const v=vals(),g=k=>v[LB.indexOf(k)]||'';
+ // 每列：[標籤, 值] 或 [標籤, 值, 標籤, 值]，和 Word 範本相同
+ const R=[['申請單位',g('申請單位'),'申請人',g('申請人')],['活動名稱',g('活動名稱')],['活動日期',g('活動日期'),'活動時間',g('活動時間')],['活動地點',g('活動地點')],
+  ['招生對象',g('招生對象'),'報名人數',g('報名人數')],['報名費用',g('報名費用'),'報名方式',g('報名方式')],['報名連結',g('報名連結'),'洽詢方式',g('洽詢方式')],
+  ['開放報名時間',g('開放報名時間')],['活動內容',g('活動內容')],['其他備註',g('其他備註')]];
+ const cells=R.map(r=>r.length===4?[[LC,r[0],700],[VC,r[1],400],[LC,r[2],700],[VC,r[3],400]]:[[LC,r[0],700],[TW-LC,r[1],400]]);
+ const L=cells.map(cs=>cs.map(([w,t,wt])=>wrap(t,w-PD*2,wt)));
+ const RH=L.map((ls,i)=>Math.max(...ls.map(l=>l.length))*LH+PD*2+(R[i][0]==='活動內容'?LH*2:0));
+ const TOP=150,H=TOP+RH.reduce((a,b)=>a+b,0)+P;c.width=W;c.height=H;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';
+ x.fillStyle='#1b2733';x.font=font(700,44);x.fillText('力康活動資料填寫表',W/2,P);
+ x.fillStyle='#6b7885';x.font=font(400,26);x.fillText('活動類型：'+kind(),W/2,P+62);
+ let y=TOP;x.strokeStyle='#1b2733';x.lineWidth=2;
+ cells.forEach((cs,i)=>{let cx=P;cs.forEach(([w,,wt],j)=>{
+   if(wt===700){x.fillStyle='#f2f2f2';x.fillRect(cx,y,w,RH[i])}
+   x.strokeRect(cx,y,w,RH[i]);x.font=font(wt,FS);x.fillStyle='#1b2733';
+   const ls=L[i][j],th=ls.length*LH,ty=wt===700?y+(RH[i]-th)/2:y+PD;
+   x.textAlign=wt===700?'center':'left';ls.forEach((l,k)=>x.fillText(l,wt===700?cx+w/2:cx+PD,ty+k*LH+6));cx+=w});y+=RH[i]});
  return new Promise(res=>c.toBlob(res,'image/png'))};
 $('dlimg').addEventListener('click',async()=>{const b=await makeImg(),f=new File([b],fname('.png'),{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}

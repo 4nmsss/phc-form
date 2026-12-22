@@ -311,6 +311,17 @@ const missing=()=>{
   if($('early').checked){if(!used.some(x=>x.e))return ['早鳥價',used[0].r.querySelector('.fe')];if(!val('edate'))return ['早鳥優惠截止日',$('edate')]}}
  for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['洽詢方式','ask'],['活動內容','body']]){if(!val(id))return [k,id==='ask'?$('askbox'):$(id)];if(id==='ask'&&!$('askother').classList.contains('hide')&&!val('askother'))return ['其它洽詢方式',$('askother')]}
  return null};
+// 使用人次：只送出「open」或「make」一個字，不送任何填寫內容或裝置資料；同一天（台灣時間）同一台裝置各只計算一次
+const COUNT_URL='';
+const count=k=>{if(!COUNT_URL)return;try{
+ const key='phc-count-'+k,day=new Date(Date.now()+288e5).toISOString().slice(0,10);
+ if(localStorage.getItem(key)===day)return;
+ localStorage.setItem(key,day);
+ fetch(COUNT_URL,{method:'POST',mode:'no-cors',keepalive:true,body:k}).catch(()=>{try{localStorage.removeItem(key)}catch(e){}});
+}catch(e){}};
+// 在 LINE 裡打開時會跳到外部瀏覽器，由外部瀏覽器計算，避免算成兩次；分頁留到隔天再看也會算新的一天
+const countOpen=()=>{if(document.visibilityState==='visible'&&!/\bLine\//i.test(navigator.userAgent))count('open')};
+countOpen();document.addEventListener('visibilitychange',countOpen);
 let lastWord=null;
 $('send').addEventListener('click',async()=>{
  const m=missing();
@@ -319,7 +330,7 @@ $('send').addEventListener('click',async()=>{
  try{say('產生檔案中…');lastWord=await makeWord();
   $('goform').href=FORM+'?usp=pp_url&entry.495326301='+encodeURIComponent(val('unit'))+'&entry.820689134='+encodeURIComponent(val('who'));
   $('sharehint').textContent='';say('');
-  $('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);
+  $('fm').parentElement.classList.add('hide');$('bar').classList.add('hide');$('done').classList.remove('hide');scrollTo(0,0);count('make');
  }catch(e){say('產生失敗：'+(e&&e.message||e)+'。請再試一次。',true)}
  $('send').disabled=false});
 $('dlword').addEventListener('click',async()=>{save(lastWord||await makeWord(),fname('.docx'))});

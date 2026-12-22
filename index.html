@@ -312,7 +312,7 @@ const missing=()=>{
  for(const [k,id] of [['報名方式','how'],['開放報名時間','open'],['洽詢方式','ask'],['活動內容','body']]){if(!val(id))return [k,id==='ask'?$('askbox'):$(id)];if(id==='ask'&&!$('askother').classList.contains('hide')&&!val('askother'))return ['其它洽詢方式',$('askother')]}
  return null};
 // 使用人次：只送出「open」或「make」一個字，不送任何填寫內容或裝置資料；同一天（台灣時間）同一台裝置各只計算一次
-const COUNT_URL='';
+const COUNT_URL='https://script.google.com/macros/s/AKfycbwq-cSZEZI8QzJneudg4acSj7C8-PA9HTtAvtXRlUCV-w85NB16j_LMbaRJqC3yfqak/exec';
 const count=k=>{if(!COUNT_URL)return;try{
  const key='phc-count-'+k,day=new Date(Date.now()+288e5).toISOString().slice(0,10);
  if(localStorage.getItem(key)===day)return;
